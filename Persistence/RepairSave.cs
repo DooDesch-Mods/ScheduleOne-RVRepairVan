@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using S1API.Internal.Abstraction;
 using S1API.Saveables;
 
@@ -63,6 +64,9 @@ namespace RVRepairVan.Persistence
             public string Paint = "";
             // The second paint on the trim, a Chassis "paint2" value; empty = stock.
             public string Paint2 = "";
+            // Every other Chassis tuning key the bodyshop put on the RV's chassis (parts, nitro, suspension, horn...).
+            // The chassis is despawned at home and a new one is spawned for each drive, so the keys live here.
+            public Dictionary<string, string> Tuning = new Dictionary<string, string>();
             // Marco's package run: 0 none, 1 taken on, 2 the player has the package. Which drop holds it is found
             // again on load, so the run survives a reload without a second package.
             public int PackageErrand;
@@ -107,6 +111,7 @@ namespace RVRepairVan.Persistence
         internal int InteriorRemoved { get => _state.InteriorRemoved; set => _state.InteriorRemoved = value; }
         internal string Paint { get => _state.Paint ?? ""; set => _state.Paint = value ?? ""; }
         internal string Paint2 { get => _state.Paint2 ?? ""; set => _state.Paint2 = value ?? ""; }
+        internal Dictionary<string, string> Tuning => _state.Tuning ?? (_state.Tuning = new Dictionary<string, string>());
         internal int PackageErrand { get => _state.PackageErrand; set => _state.PackageErrand = value; }
 
         internal bool Away => _state.Away;
@@ -167,7 +172,7 @@ namespace RVRepairVan.Persistence
             if (format < 2) Base.RvInterior.MigrateGut(_state);
             _state.Format = CurrentFormat;
             _state.Stage = Quests.Questline.StageForLoad(_state.Repaired, _state.Stage);
-            Core.Log.Msg($"[State] loaded: repaired={_state.Repaired} stage={_state.Stage} samples={_state.Samples} discount={_state.Discount} upgrades={_state.Upgrades} away={_state.Away} lastDriven={_state.LastDriven} batteryDead={_state.BatteryDead} interior={_state.InteriorUnlocked}/{_state.InteriorRemoved} paint='{_state.Paint}' paint2='{_state.Paint2}'");
+            Core.Log.Msg($"[State] loaded: repaired={_state.Repaired} stage={_state.Stage} samples={_state.Samples} discount={_state.Discount} upgrades={_state.Upgrades} away={_state.Away} lastDriven={_state.LastDriven} batteryDead={_state.BatteryDead} interior={_state.InteriorUnlocked}/{_state.InteriorRemoved} paint='{_state.Paint}' paint2='{_state.Paint2}' tuning={(_state.Tuning != null ? _state.Tuning.Count : 0)}");
         }
 
         /// <summary>
@@ -243,7 +248,7 @@ namespace RVRepairVan.Persistence
 
         protected override void OnSaved()
         {
-            Core.Log.Msg($"[State] saved rv_state.json: repaired={_state.Repaired} stage={_state.Stage} samples={_state.Samples} discount={_state.Discount} upgrades={_state.Upgrades} interior={_state.InteriorUnlocked}/{_state.InteriorRemoved}");
+            Core.Log.Msg($"[State] saved rv_state.json: repaired={_state.Repaired} stage={_state.Stage} samples={_state.Samples} discount={_state.Discount} upgrades={_state.Upgrades} interior={_state.InteriorUnlocked}/{_state.InteriorRemoved} tuning={(_state.Tuning != null ? _state.Tuning.Count : 0)}");
         }
     }
 }

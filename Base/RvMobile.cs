@@ -553,6 +553,7 @@ namespace RVRepairVan.Base
 
             RvChassis.Attach(chassis, _model);
             RvPaint.OnAttach(chassis);
+            RvTuning.OnAttach(chassis);
             // Whoever names the chassis (the bodyshop's menu, the owned-vehicle marker) means the RV.
             try { chassis.vehicleName = L10n.T("RV"); }
             catch (System.Exception e) { Core.Log.Warning("[Mobile] naming the chassis failed - menus call the RV 'Veeper': " + e.Message); }
@@ -680,6 +681,7 @@ namespace RVRepairVan.Base
         {
             LandVehicle chassis = PutBack();
             if (chassis == null) return;
+            MelonCoroutines.Start(KeepHidden(chassis));
             if (!NetworkBus.Online || NetworkBus.IsServer)
             {
                 Broadcast();
@@ -734,7 +736,9 @@ namespace RVRepairVan.Base
             _chassis = null;
             _chassisId = -1;
 
-            if (carryPlayer && _model != null) TeleportLocalPlayer(_model.TransformPoint(playerInModel), "home with the RV");
+            // The player's transform is the body's middle, not the feet, so it goes back exactly where it was. Placed by
+            // the feet it rose by half the body height, into the roof, and the game pushed it off sideways.
+            if (carryPlayer && _model != null) TeleportLocalPlayer(_model.TransformPoint(playerInModel), "home with the RV", byFeet: false);
             RvAway.End(root != null ? root.GetComponent<Property>() : null);
             RepairStateStore.ClearAwayPose();
             Core.Log.Msg("[Mobile] RV back on its spot.");
@@ -764,6 +768,61 @@ namespace RVRepairVan.Base
                 Core.Log.Msg("[Mobile] chassis despawned.");
             }
             catch (Exception e) { Core.Log.Error("[Mobile] chassis despawn failed: " + e.Message); }
+        }
+
+        // The released chassis still stands on the RV's spot until the host despawns it. Chassis treats it as a plain
+        // Veeper again once the RV profile is gone and builds its interior kit, dashboard and mirrors on it, and those
+        // showed inside the RV for a few seconds. Every renderer on it stays off until it is gone, also the ones that
+        // appear meanwhile. Riders' avatars are left alone, as when the RV went on it.
+        private const float HiddenPatience = 15f;
+
+        private static IEnumerator KeepHidden(LandVehicle chassis)
+        {
+            float started = Time.time;
+            int switchedOff = 0;
+            var avatars = new List<Transform>();
+            while (true)
+            {
+                bool gone;
+                try
+                {
+                    gone = chassis == null;
+                    if (!gone)
+                    {
+                        avatars.Clear();
+                        var players = Player.PlayerList;
+                        if (players != null)
+                            foreach (Player p in players)
+                                if (p != null && p.Avatar != null) avatars.Add(p.Avatar.transform);
+                        foreach (Renderer r in chassis.GetComponentsInChildren<Renderer>(true))
+                        {
+                            if (r == null || r.forceRenderingOff) continue;
+                            bool rider = false;
+                            foreach (Transform a in avatars) if (r.transform.IsChildOf(a)) { rider = true; break; }
+                            if (rider) continue;
+                            r.forceRenderingOff = true;
+                            switchedOff++;
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    Core.Log.Error("[Mobile] keeping the old chassis hidden failed - the stock Veeper may show in the RV until it despawns: " + e.Message);
+                    yield break;
+                }
+                if (gone)
+                {
+                    Core.Log.Msg("[Mobile] the old chassis stayed hidden until its despawn (" + switchedOff + " renderer(s) switched off after the RV left it).");
+                    yield break;
+                }
+                if (Time.time - started > HiddenPatience)
+                {
+                    Core.Log.Warning("[Mobile] the old chassis is still here " + HiddenPatience + " s after the RV left it - it stays hidden ("
+                        + switchedOff + " renderer(s) switched off).");
+                    yield break;
+                }
+                yield return null;
+            }
         }
 
         // --- network --------------------------------------------------------------------------------------
@@ -1440,12 +1499,15 @@ namespace RVRepairVan.Base
             return from;
         }
 
-        private static void TeleportLocalPlayer(Vector3 at, string why)
+        // byFeet: 'at' is a floor point and the game lifts the body by half its height onto it. Otherwise 'at' is where
+        // the player's transform goes.
+        private static void TeleportLocalPlayer(Vector3 at, string why, bool byFeet = true)
         {
             var pm = PlayerSingleton<PlayerMovement>.Instance;
             if (pm == null) { Core.Log.Warning("[Mobile] no PlayerMovement - cannot move the player " + why + "."); return; }
-            pm.Teleport(at, true);
-            Core.Log.Msg("[Mobile] player moved " + why + " (" + at + ").");
+            Vector3 from = pm.transform.position;
+            pm.Teleport(at, byFeet);
+            Core.Log.Msg("[Mobile] player moved " + why + " (" + at + (byFeet ? " at the feet" : "") + ", from " + from + " to " + pm.transform.position + ").");
         }
 
         // --- camera ---------------------------------------------------------------------------------------

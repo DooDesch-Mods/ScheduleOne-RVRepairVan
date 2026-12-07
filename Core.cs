@@ -58,6 +58,7 @@ namespace RVRepairVan
             RVRepairVan.Net.NetworkBus.Init(HarmonyInstance);   // co-op sync (host-authoritative; no-op offline)
             Garage.RvGarage.Register();
             Base.RvPaint.Init();   // the furniture and the workshop floor at Marco's bodyshop
+            Base.RvTuning.Init();  // the bodyshop parts on the RV's chassis, kept across trips home and loads
 
             Log.Msg($"RVRepairVan initialized. Enabled={RVRepairVanPreferences.Enabled}, Questline={RVRepairVanPreferences.QuestlineEnabled}, RepairPrice={RVRepairVanPreferences.RepairPrice}");
         }
