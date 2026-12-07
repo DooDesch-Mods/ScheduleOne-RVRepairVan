@@ -15,7 +15,7 @@
 > haggled price and a repair cinematic. A second quest then takes you through the engine and the
 > workshop floor.
 
-![Version](https://img.shields.io/badge/version-4.4.3-blue)
+![Version](https://img.shields.io/badge/version-4.5.0-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-purple)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3+-green)
 ![S1API](https://img.shields.io/badge/S1API-required-orange)
@@ -53,9 +53,9 @@
 
 ## Requirements
 
-- **Schedule I** `0.4.7f12` (IL2CPP) with **MelonLoader 0.7.3+**.
+- **Schedule I** `0.4.7f12` and `0.4.8` (IL2CPP) with **MelonLoader 0.7.3+**.
 - **S1API 3.2.5+** (pulled in as a dependency).
-- **Chassis 1.14.0+**, **Marco's Bodyshop 1.3.0+** and **Sideload 1.36.7+** (pulled in as dependencies).
+- **Chassis 1.15.1+**, **Marco's Bodyshop 1.4.0+** and **Sideload 1.37.0+** (pulled in as dependencies).
 
 ## Settings
 

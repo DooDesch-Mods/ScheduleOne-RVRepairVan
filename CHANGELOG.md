@@ -4,6 +4,17 @@ All notable changes to RVRepairVan are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [4.5.0] - 2026-12-07
+
+### Added
+
+- Ready for game update 0.4.8 (also runs on 0.4.7). On 0.4.8 the RV speech bubbles show only for you in co-op.
+- Texts follow the game language: German, French, Spanish, Italian, Portuguese, Japanese and Chinese.
+
+### Changed
+
+- Needs Chassis 1.15.1, Marco's Bodyshop 1.4.0 and Sideload 1.37.0 or newer.
+
 ## [4.4.3] - 2026-12-07
 
 ### Fixed
