@@ -63,6 +63,10 @@ namespace RVRepairVan.Persistence
         internal static string GetPaint2() => ClientMode ? _cPaint2 : (S != null ? S.Paint2 : "");
         internal static void SetPaint2(string paint) { if (ClientMode) _cPaint2 = paint ?? ""; else if (S != null) S.Paint2 = paint; }
 
+        // Host/offline only: the bodyshop tuning of the RV's chassis (RvTuning). Chassis itself replicates the
+        // tuning of the live chassis to the clients, so a client keeps no copy. Null on a client or before a load.
+        internal static System.Collections.Generic.Dictionary<string, string> GetTuning() => !ClientMode && S != null ? S.Tuning : null;
+
         // Only meaningful on the host/offline: the "repair takes a day" job clock. A client never runs the timer.
         internal static int GetRepairStartedAt() => S != null ? S.RepairStartedAt : 0;
         internal static void SetRepairStartedAt(int minSum) { if (S != null) S.RepairStartedAt = minSum; }
