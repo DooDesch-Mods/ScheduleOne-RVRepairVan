@@ -5,10 +5,10 @@
   "description": "Repair your wrecked RV in Schedule I - get the job from Mrs. Ming, pay Marco the mechanic, guided by a tracked quest with a repair cinematic.",
   "dependencies": [
     "LavaGang-MelonLoader-0.7.3",
-    "ifBars-S1API_Forked-3.2.1",
-    "DooDesch-Chassis-1.8.0",
-    "DooDesch-MarcosBodyshop-1.1.0",
-    "DooDesch-Sideload-1.35.0"
+    "ifBars-S1API_Forked-3.2.5",
+    "DooDesch-Chassis-1.14.0",
+    "DooDesch-MarcosBodyshop-1.3.0",
+    "DooDesch-Sideload-1.36.7"
   ],
   "contributors": [
     "DooDesch"
