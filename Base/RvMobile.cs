@@ -234,7 +234,7 @@ namespace RVRepairVan.Base
         internal static int InteractionLayer()
         {
             var im = Singleton<InteractionManager>.Instance;
-            int mask = im != null ? im.Interaction_SearchMask.value : 1;
+            int mask = im != null ? DooDesch.Compat.GameCompat.Get<LayerMask>(im, "InteractionMask", "Interaction_SearchMask").value : 1;
             for (int i = 0; i < 32; i++)
                 if ((mask & (1 << i)) != 0) return i;
             return 0;
@@ -555,7 +555,7 @@ namespace RVRepairVan.Base
             RvPaint.OnAttach(chassis);
             RvTuning.OnAttach(chassis);
             // Whoever names the chassis (the bodyshop's menu, the owned-vehicle marker) means the RV.
-            try { chassis.vehicleName = L10n.T("RV"); }
+            try { DooDesch.Compat.GameCompat.SetText(chassis, L10n.T("RV"), "vehicleName", "_localizedName"); }
             catch (System.Exception e) { Core.Log.Warning("[Mobile] naming the chassis failed - menus call the RV 'Veeper': " + e.Message); }
 
             _driving = true;   // force the first SetDriving to run in full
@@ -1316,11 +1316,30 @@ namespace RVRepairVan.Base
                 _hitBox.center = (min + max) * 0.5f;
                 _hitBox.size = max - min;
                 _hitBox.enabled = false;
-                go.AddComponent<VehicleHumanoidCollider>().Vehicle = chassis;
+                if (DooDesch.Compat.GameCompat.Is048)
+                {
+                    // 0.4.8 has no VehicleHumanoidCollider: CheckHit finds the vehicle through GetComponentInParent, so the box
+                    // rides on the chassis itself.
+                    go.transform.SetParent(chassis.transform, false);
+                    go.transform.localPosition = Vector3.zero;
+                    go.transform.localRotation = Quaternion.identity;
+                }
+#if !GAMEREFS048
+                else AttachHumanoidCollider(go, chassis);
+#endif
                 Core.Log.Msg("[Mobile] hit box " + _hitBox.size + " at " + _hitBox.center + " knocks people over while driving.");
             }
             catch (Exception e) { Core.Log.Warning("[Mobile] hit box failed - the RV cannot knock people over: " + e.Message); }
         }
+
+#if !GAMEREFS048
+        // 0.4.7 only: the vanilla component follows the chassis and names it as the vehicle for CheckHit.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void AttachHumanoidCollider(GameObject go, LandVehicle chassis)
+        {
+            go.AddComponent<VehicleHumanoidCollider>().Vehicle = chassis;
+        }
+#endif
 
         private const float HitMinKmh = 10f;   // CheckHit's own threshold; below it the call does nothing
         private static int _npcMask = -1;
@@ -1452,7 +1471,9 @@ namespace RVRepairVan.Base
             {
                 if (chassis.intObj != null) chassis.intObj.gameObject.SetActive(false);
                 else Core.Log.Warning("[Mobile] chassis has no enter prompt to hide.");
-                if (chassis.HumanoidColliderContainer != null) chassis.HumanoidColliderContainer.gameObject.SetActive(false);
+                // 0.4.7 only: 0.4.8 has no humanoid collider container on the vehicle.
+                var humanoid = DooDesch.Compat.GameCompat.Get<Component>(chassis, "HumanoidColliderContainer");
+                if (humanoid != null) humanoid.gameObject.SetActive(false);
             }
             catch (Exception e) { Core.Log.Warning("[Mobile] hiding the chassis prompt failed: " + e.Message); }
         }

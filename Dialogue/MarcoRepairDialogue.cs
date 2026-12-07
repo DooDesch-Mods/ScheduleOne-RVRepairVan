@@ -199,7 +199,7 @@ namespace RVRepairVan.Dialogue
             try
             {
                 if (npc == null) { Core.Log.Warning("[Say] no NPC to speak: " + line); return; }
-                npc.SendWorldSpaceDialogue(line, 5f);
+                if (!RVRepairVan.Compat.WorldSpaceLine.Show(npc, line)) return;
                 Core.Log.Msg("[Say] " + npc.FirstName + ": " + line);
             }
             catch (Exception e) { Core.Swallowed("MarcoRepairDialogue.WorldSay", e); /* worldspace lines are nice-to-have */ }

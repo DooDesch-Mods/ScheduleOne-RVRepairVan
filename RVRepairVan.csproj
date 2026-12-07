@@ -73,6 +73,15 @@
        released version and cannot drift out of it. MUST come after the Workspace Remove so CI keeps the file. -->
   <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/ModVersion.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/ModVersion.props')" />
   <Import Project="$(MSBuildThisFileDirectory)Workspace/build/ModVersion.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/ModVersion.props')" />
+  <!-- Linked GameCompat source: one DLL for game 0.4.7 and 0.4.8. MUST come after the Workspace Remove. -->
+  <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/GameCompat.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/GameCompat.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)Workspace/build/GameCompat.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/GameCompat.props')" />
+
+  <!-- The 0.4.7 hit box path names VehicleHumanoidCollider, which the 0.4.8 reference assemblies no longer have. A
+       build against those references (GameRefs048=true) compiles it out. -->
+  <PropertyGroup Condition="'$(GameRefs048)' == 'true'">
+    <DefineConstants>$(DefineConstants);GAMEREFS048</DefineConstants>
+  </PropertyGroup>
 
 
   <!-- hash's shim: one file, no references, no hard dependency. It puts this mod's own console words into the

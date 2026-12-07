@@ -106,7 +106,7 @@ namespace RVRepairVan.Patches
                 string active = e.Behaviour != null && e.Behaviour.activeBehaviour != null ? e.Behaviour.activeBehaviour.Name : "<none>";
                 string issues = "";
                 for (int k = 0; e.WorkIssues != null && k < e.WorkIssues.Count; k++) issues += " | " + e.WorkIssues[k].Reason;
-                Core.Log.Msg("  " + e.FullName + " (" + e.EmployeeType + ") at " + e.transform.position
+                Core.Log.Msg("  " + DooDesch.Compat.GameCompat.NpcFullName(e) + " (" + e.EmployeeType + ") at " + e.transform.position
                     + " dist=" + Vector3.Distance(e.transform.position, rvPos).ToString("F1")
                     + " home=" + (e.GetHome() != null) + " paid=" + e.PaidForToday + " canWork=" + e.CanWork()
                     + " waitingOutside=" + e.IsWaitingOutside + " behaviour=" + active + " issues:" + (issues == "" ? " none" : issues));
@@ -137,23 +137,23 @@ namespace RVRepairVan.Patches
                 Botanist bot = rv.Employees[i]?.TryCast<Botanist>();
                 if (bot == null) continue;
                 var cfg = bot.configuration;
-                if (cfg == null) { Core.Log.Warning("[Debug] rvassign: " + bot.FullName + " has no configuration yet."); continue; }
+                if (cfg == null) { Core.Log.Warning("[Debug] rvassign: " + DooDesch.Compat.GameCompat.NpcFullName(bot) + " has no configuration yet."); continue; }
                 if (bot.GetHome() == null && homes.Count > 0)
                 {
                     cfg.Home.SetObject(homes[0], true);
                     homes.RemoveAt(0);
-                    Core.Log.Msg("[Debug] rvassign: locker -> " + bot.FullName);
+                    Core.Log.Msg("[Debug] rvassign: locker -> " + DooDesch.Compat.GameCompat.NpcFullName(bot));
                 }
                 if (rack != null && cfg.Supplies.SelectedObject == null)
                 {
                     cfg.Supplies.SetObject(rack, true);
-                    Core.Log.Msg("[Debug] rvassign: supplies rack -> " + bot.FullName);
+                    Core.Log.Msg("[Debug] rvassign: supplies rack -> " + DooDesch.Compat.GameCompat.NpcFullName(bot));
                 }
                 foreach (Pot p in pots)
                 {
                     if (cfg.Assigns.SelectedObjects.Contains(p)) continue;
                     cfg.Assigns.AddItem(p);
-                    Core.Log.Msg("[Debug] rvassign: pot at " + p.transform.position + " -> " + bot.FullName);
+                    Core.Log.Msg("[Debug] rvassign: pot at " + p.transform.position + " -> " + DooDesch.Compat.GameCompat.NpcFullName(bot));
                 }
             }
         }
@@ -308,7 +308,7 @@ namespace RVRepairVan.Patches
             if (emp == null) { Core.Log.Warning("[Debug] rvreach: no employee in the RV to test with."); return; }
             Vector3 from = emp.transform.position;
             var nav = emp.GetComponent<UnityEngine.AI.NavMeshAgent>();
-            Core.Log.Msg("[Debug] rvreach: from " + emp.FullName + " at RV-frame " + root.InverseTransformPoint(from)
+            Core.Log.Msg("[Debug] rvreach: from " + DooDesch.Compat.GameCompat.NpcFullName(emp) + " at RV-frame " + root.InverseTransformPoint(from)
                 + " onMesh=" + OnMesh(from, out float d0) + " (" + d0.ToString("F2") + "m) agentType="
                 + (nav != null ? nav.agentTypeID.ToString() : "none") + " agentOnMesh=" + (nav != null && nav.isOnNavMesh));
 
@@ -537,7 +537,7 @@ namespace RVRepairVan.Patches
                 // InteractionManager.CheckHover from eight standing spots around the bed, looking at its middle: an
                 // interactable only wins when the sphere cast meets it no later than the first plain collider on the ray.
                 var im = Il2CppScheduleOne.DevUtilities.Singleton<Il2CppScheduleOne.Interaction.InteractionManager>.Instance;
-                int mask = im != null ? im.Interaction_SearchMask.value : -1;
+                int mask = im != null ? DooDesch.Compat.GameCompat.Get<LayerMask>(im, "InteractionMask", "Interaction_SearchMask").value : -1;
                 Core.Log.Msg("[Debug] rvbed:   search mask " + mask + " range " + io.MaxInteractionRange + " angleLimit=" + io.LimitInteractionAngle);
                 Vector3 target = io.transform.position;
                 for (int k = 0; k < 8; k++)

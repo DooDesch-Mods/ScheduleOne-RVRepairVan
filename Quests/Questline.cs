@@ -1867,7 +1867,7 @@ namespace RVRepairVan.Quests
                 if (npc == null) { Core.Log.Warning("[Say] no NPC to speak: " + line); return; }
                 NPC n = npc.GetComponentInParent<NPC>();
                 if (n == null) { Core.Log.Warning("[Say] '" + npc.name + "' has no NPC component: " + line); return; }
-                n.SendWorldSpaceDialogue(line, 5f);
+                if (!RVRepairVan.Compat.WorldSpaceLine.Show(n, line)) return;
                 Core.Log.Msg("[Say] " + n.FirstName + ": " + line);
             }
             catch (Exception e) { Core.Swallowed("Questline.WorldSay", e); /* worldspace lines are nice-to-have */ }
