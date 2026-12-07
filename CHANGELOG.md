@@ -4,6 +4,19 @@ All notable changes to RVRepairVan are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [4.4.3] - 2026-12-07
+
+### Fixed
+
+- Parts from Marco's bodyshop (nitro, tyres, suspension and the rest) stay on the RV. Parking it at home or loading
+  a save removed them.
+- No stock Veeper shows inside the RV for a few seconds after you park it at home.
+- Parking the RV at home no longer lifts you into its roof and pushes you aside.
+
+### Changed
+
+- Needs S1API 3.2.5, Chassis 1.14.0, Marco's Bodyshop 1.3.0 and Sideload 1.36.7 or newer.
+
 ## [4.4.2] - 2026-11-23
 
 ### Fixed

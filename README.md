@@ -11,7 +11,7 @@
 > haggled price and a repair cinematic. A second quest then takes you through the engine and the
 > workshop floor. Built on [S1API](https://github.com/ifBars/S1API).
 
-![Version](https://img.shields.io/badge/version-4.4.2-blue)
+![Version](https://img.shields.io/badge/version-4.4.3-blue)
 ![Game](https://img.shields.io/badge/game-Schedule%20I-purple)
 ![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.3+-green)
 ![S1API](https://img.shields.io/badge/S1API-required-orange)
@@ -71,10 +71,10 @@
 |-----------|------------------|
 | Schedule I | `0.4.7f12` (IL2CPP, current Steam public build) |
 | MelonLoader | `0.7.3+` |
-| S1API | [ifBars/S1API_Forked](https://thunderstore.io/c/schedule-i/p/ifBars/S1API_Forked/) **3.2.1+** (dialogue, items, dead drops, money, save system) |
-| Chassis | [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2918) **1.8.0+** (driver in the seat, first person, horn, indicators) |
-| Marco's Bodyshop | [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2987) **1.1.0+** (the garage menu for the interior and the workshop floor) |
-| Sideload | [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2360) **1.35.0+** (draws the garage menu) |
+| S1API | [ifBars/S1API_Forked](https://thunderstore.io/c/schedule-i/p/ifBars/S1API_Forked/) **3.2.5+** (dialogue, items, dead drops, money, save system) |
+| Chassis | [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2918) **1.14.0+** (driver in the seat, first person, horn, indicators) |
+| Marco's Bodyshop | [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2987) **1.3.0+** (the garage menu for the interior and the workshop floor) |
+| Sideload | [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2360) **1.36.7+** (draws the garage menu) |
 
 ## Installation
 
