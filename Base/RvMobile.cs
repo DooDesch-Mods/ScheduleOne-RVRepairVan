@@ -555,7 +555,8 @@ namespace RVRepairVan.Base
             RvPaint.OnAttach(chassis);
             RvTuning.OnAttach(chassis);
             // Whoever names the chassis (the bodyshop's menu, the owned-vehicle marker) means the RV.
-            try { DooDesch.Compat.GameCompat.SetText(chassis, L10n.T("RV"), "vehicleName", "_localizedName"); }
+            // The chassis is a stock Veeper: name only this one, so the other Veepers keep their name.
+            try { DooDesch.Compat.GameCompat.SetThisVehicleName(chassis, () => L10n.T("RV")); }
             catch (System.Exception e) { Core.Log.Warning("[Mobile] naming the chassis failed - menus call the RV 'Veeper': " + e.Message); }
 
             _driving = true;   // force the first SetDriving to run in full
