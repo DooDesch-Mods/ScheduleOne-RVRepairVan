@@ -119,12 +119,29 @@ namespace RVRepairVan.Base
                     emp.WaitOutside.IdlePoint = spot;
                     emp.SetWaitOutside(true);
                     emp.Movement.Warp(spot.position);
-                    emp.SubmitNoWorkReason(L10n.T("The RV is away."), L10n.T("Drive it back to its spot."), 10);
+                    SubmitNoWorkReason(emp, L10n.T("The RV is away."), L10n.T("Drive it back to its spot."), 10);
                     moved++;
                 }
                 catch (Exception e) { Core.Log.Warning("[Away] crew member " + i + " could not be parked: " + e.Message); }
             }
             Core.Log.Msg("[Away] " + moved + " crew member(s) wait beside the RV's spot.");
+        }
+
+        // Why the employee does not work, as the talk-to-him dialogue shows it. 0.4.7 takes the two texts and sends them
+        // to every client. 0.4.8 takes fixed EWorkIssue/EWorkIssueFix ids with no id for this case, so the entry is
+        // added to the employee's issue list on this client, in the same priority order the game uses.
+        private static void SubmitNoWorkReason(Employee emp, string reason, string fix, int priority)
+        {
+            if (!DooDesch.Compat.GameCompat.Is048)
+            {
+                DooDesch.Compat.GameCompat.Call(emp, new[] { "SubmitNoWorkReason" }, reason, fix, priority);
+                return;
+            }
+            var issues = emp.WorkIssues;
+            if (issues == null) { Core.Log.Warning("[Away] " + DooDesch.Compat.GameCompat.NpcFullName(emp) + " has no work issue list - the dialogue will not say the RV is away."); return; }
+            int at = 0;
+            while (at < issues.Count && issues[at].Priority >= priority) at++;
+            issues.Insert(at, new Employee.NoWorkReason(reason, fix, priority));
         }
 
         private static void CallCrewBack(Property prop)

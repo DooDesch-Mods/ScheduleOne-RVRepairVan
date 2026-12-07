@@ -1,0 +1,3 @@
+# Names the shipped DLL may miss on game 0.4.8: only the 0.4.7 hit box path names them, and RvMobile.BuildHitBox
+# reaches it only when GameCompat.Is048 is false.
+Il2CppScheduleOne.Vehicles.VehicleHumanoidCollider  # guarded by RvMobile.AttachHumanoidCollider

@@ -455,7 +455,7 @@ namespace RVRepairVan.Base
                 Core.Log.Msg("[Hatch]   up " + h.distance.ToString("0.00") + " m: " + h.collider.name + " (" + (h.collider.transform.parent != null ? h.collider.transform.parent.name : "-")
                     + ") layer=" + LayerMask.LayerToName(h.collider.gameObject.layer) + " trigger=" + h.collider.isTrigger + " inMain z=" + main.InverseTransformPoint(h.point).z.ToString("F2"));
             var im = Singleton<InteractionManager>.Instance;
-            if (im != null) Core.Log.Msg("[Hatch]   interaction mask=" + im.Interaction_SearchMask.value);
+            if (im != null) Core.Log.Msg("[Hatch]   interaction mask=" + DooDesch.Compat.GameCompat.Get<LayerMask>(im, "InteractionMask", "Interaction_SearchMask").value);
         }
 
         // Stand in the cabin under the hatch and look up at it, so the real hover prompt shows.
