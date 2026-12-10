@@ -537,6 +537,13 @@ namespace RVRepairVan.Patches
                 + " item=" + (inv.IndexAllSlots(slot)?.ItemInstance?.Name ?? "<empty>") + (talk ? " (talking)" : ""));
         }
 
+        private static string RegionUnlocked(S1API.DeadDrops.DeadDropInstance drop)
+        {
+            var map = Il2CppScheduleOne.DevUtilities.Singleton<Il2CppScheduleOne.Map.Map>.Instance;
+            var data = map != null ? map.GetRegionData((Il2CppScheduleOne.Map.EMapRegion)(int)drop.Region) : null;
+            return data != null ? data.IsUnlocked.ToString() : "unknown";
+        }
+
         internal static void DumpDrops()
         {
             try
@@ -549,7 +556,8 @@ namespace RVRepairVan.Patches
                     var d = all[i];
                     if (d == null) continue;
                     Core.Log.Msg("  [" + i + "] '" + d.Name + "' pos=(" + Mathf.RoundToInt(d.Position.x)
-                        + "," + Mathf.RoundToInt(d.Position.z) + ") empty=" + d.IsEmpty);
+                        + "," + Mathf.RoundToInt(d.Position.z) + ") y=" + d.Position.y.ToString("F1") + " empty=" + d.IsEmpty
+                        + " region=" + d.Region + " unlocked=" + RegionUnlocked(d));
                 }
             }
             catch (Exception e) { Core.Log.Warning("[Debug] rvdrops failed: " + e.Message); }
