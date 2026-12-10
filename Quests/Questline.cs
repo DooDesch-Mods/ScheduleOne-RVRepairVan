@@ -1221,8 +1221,7 @@ namespace RVRepairVan.Quests
         }
 #endif
 
-        // Reserve a real (preferably empty) dead drop for a pickup step. Normally the FARTHEST drop from the
-        // origin (a proper errand); in DEBUG the CLOSEST (fast testing).
+        // Reserve a real (preferably empty) dead drop for a pickup step: the FARTHEST one from the origin.
         private static S1API.DeadDrops.DeadDropInstance ReserveDeadDrop(Vector3 origin)
         {
             try
@@ -1232,24 +1231,16 @@ namespace RVRepairVan.Quests
                 if (pool == null || pool.Length == 0) return null;
 
                 S1API.DeadDrops.DeadDropInstance pick = null;
-#if DEBUG
-                float best = float.MaxValue;   // closest
-#else
-                float best = -1f;              // farthest
-#endif
+                float best = -1f;
                 for (int i = 0; i < pool.Length; i++)
                 {
                     var d = pool[i];
                     if (d == null) continue;
                     float dist = Vector3.Distance(origin, d.Position);
-#if DEBUG
-                    if (dist < best) { best = dist; pick = d; }
-#else
                     if (dist > best) { best = dist; pick = d; }
-#endif
                 }
                 if (pick != null)
-                    Core.LogDebug("[Questline] dead drop: '" + pick.Name + "' at " + pick.Position + " (dist " + best.ToString("F0") + ")");
+                    Core.Log.Msg("[Questline] dead drop: '" + pick.Name + "' in " + pick.Region + " (" + best.ToString("F0") + " m).");
                 return pick;
             }
             catch (Exception e) { Core.Log.Warning("[Questline] reserve dead drop failed: " + e.Message); return null; }
@@ -1366,7 +1357,7 @@ namespace RVRepairVan.Quests
                     if (d == null || d.IsEmpty) continue;
                     int removed = d.Storage.RemoveAllOfDefinition(id);
                     if (removed <= 0) continue;
-                    Core.Log.Msg("[Questline] '" + id + "' found in drop '" + d.Name + "' (" + removed + ")" + (found == null ? "." : " - extra copy removed."));
+                    Core.Log.Msg("[Questline] '" + id + "' found in drop '" + d.Name + "' in " + d.Region + " (" + removed + ")" + (found == null ? "." : " - extra copy removed."));
                     if (found == null) found = d;
                 }
             }
