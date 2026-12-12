@@ -327,6 +327,21 @@ namespace RVRepairVan.Base
             SendHomeAfterArrest("a client");
         }
 
+        /// <summary>Client: Marco could not put the RV in his yard, so the host sends it home.</summary>
+        internal static void AskHostToSendHome() => NetworkBus.SendToHost(RvOp.RecoverHome, _chassisId);
+
+        /// <summary>Host: Marco recovered the RV for a client and his yard was taken.</summary>
+        internal static void HostOnRecoverHome(int id)
+        {
+            if (_chassis != null && id != _chassisId)
+            {
+                Core.Log.Warning("[Mobile] a client asked Marco to recover chassis " + id + ", the RV rides on " + _chassisId + " - it stays.");
+                return;
+            }
+            if (_chassis != null && _chassis.IsOccupied) { Core.Log.Msg("[Mobile] Marco's recovery for a client: someone sits in the RV, it stays."); return; }
+            HostSendHome("a client asked Marco and his yard was taken");
+        }
+
         private static void SendHomeAfterArrest(string who)
         {
             if (_chassis == null) { Core.Log.Msg("[Mobile] " + who + " was arrested after driving the RV - it is home already."); return; }
@@ -1605,7 +1620,9 @@ namespace RVRepairVan.Base
                 for (int i = 0; i < mats.Length; i++) part.Materials[i] = mats[i];
                 r.forceRenderingOff = true;
                 _static.Add(part);
+                WidenBounds(mesh);
             }
+            Core.LogDebug("[Mobile] " + _widened.Count + " batch mesh(es) of the redraw widened by " + BoundsMargin + " m.");
             if (skipped > 0) Core.Log.Warning("[Mobile] " + skipped + " static part(s) without a MeshRenderer or mesh stay at home.");
             if (waiting > 0) Core.LogDebug("[Mobile] " + waiting + " of " + _static.Count + " static part(s) hidden for now; they show in the redraw once fitted.");
             if (_draw != null) MelonCoroutines.Stop(_draw);
@@ -1652,6 +1669,73 @@ namespace RVRepairVan.Base
         }
 
         private const int RepaintFrames = 10;
+
+#if DEBUG
+        /// <summary>Logs every redrawn see-through part with its mesh, bounds and material; 'narrow'/'widen' switch the bounds margin, 'occl' and 'queueN' are camera and queue switches.</summary>
+        internal static void DebugGlass(string mode)
+        {
+            Camera cam = Camera.main;
+            Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
+            if (mode == "occl" && cam != null)
+            {
+                cam.useOcclusionCulling = !cam.useOcclusionCulling;
+                Core.Log.Msg("[Debug] glass: occlusion culling of " + cam.name + " now " + cam.useOcclusionCulling + ".");
+                return;
+            }
+            if (mode.StartsWith("queue"))
+            {
+                int q = int.TryParse(mode.Substring(5), out int v) ? v : 3000;
+                foreach (StaticPart p in _static)
+                    foreach (Material mat in p.Materials)
+                        if (mat != null && mat.name.StartsWith("Rv glass")) mat.renderQueue = q;
+                Core.Log.Msg("[Debug] glass: Rv glass render queue now " + q + ".");
+                return;
+            }
+            if (_static.Count == 0 || _model == null) { Core.Log.Warning("[Debug] glass: no redrawn parts (RV at home or not spawned)."); return; }
+            if (mode == "narrow" || mode == "widen")
+            {
+                int n = _widened.Count;
+                RestoreBounds();
+                if (mode == "widen") foreach (StaticPart p in _static) WidenBounds(p.Mesh);
+                Core.Log.Msg("[Debug] glass: batch bounds " + (mode == "widen" ? "widened (" + _widened.Count + " mesh(es))" : "back to their own boxes (" + n + " mesh(es))") + ".");
+                return;
+            }
+            Matrix4x4 delta = _model.localToWorldMatrix * _modelHomeInverse;
+            int shown = 0;
+            foreach (StaticPart p in _static)
+            {
+                if (p.Renderer == null) continue;
+                for (int i = 0; i < p.Materials.Length; i++)
+                {
+                    Material mat = p.Materials[i];
+                    if (mat == null || mat.renderQueue < 2500) continue;
+                    int sub = p.FirstSubMesh + i;
+                    Matrix4x4 m = delta * RvSteps.Offset(p.Renderer) * RvWheels.Spin(p.Renderer) * RvChassis.Offset(p.Renderer) * p.HomeBase;
+                    Bounds lb = p.Mesh.bounds;
+                    Bounds wb = Transformed(lb, m);
+                    Bounds sb = sub < p.Mesh.subMeshCount ? Transformed(p.Mesh.GetSubMesh(sub).bounds, m) : default;
+                    Core.Log.Msg("[Debug] glass: " + p.Renderer.name + " mesh '" + p.Mesh.name + "' readable=" + p.Mesh.isReadable + " sub " + sub + "/" + p.Mesh.subMeshCount
+                        + " mat '" + mat.name + "' shader '" + (mat.shader != null ? mat.shader.name : "-") + "' queue " + mat.renderQueue + " layer " + p.Layer);
+                    Core.Log.Msg("[Debug] glass:   mesh bounds world " + wb.min.ToString("F2") + ".." + wb.max.ToString("F2") + " eye inside=" + wb.Contains(eye)
+                        + " | submesh bounds world " + sb.min.ToString("F2") + ".." + sb.max.ToString("F2") + " | renderer bounds " + p.Renderer.bounds.min.ToString("F2") + ".." + p.Renderer.bounds.max.ToString("F2"));
+                    shown++;
+                }
+            }
+            Core.Log.Msg("[Debug] glass: " + shown + " see-through slice(s), eye " + eye.ToString("F2") + ", camera near " + (cam != null ? cam.nearClipPlane.ToString("F3") : "-") + ".");
+        }
+
+        private static Bounds Transformed(Bounds b, Matrix4x4 m)
+        {
+            Bounds r = default;
+            for (int i = 0; i < 8; i++)
+            {
+                var c = new Vector3(b.center.x + ((i & 1) == 0 ? -b.extents.x : b.extents.x), b.center.y + ((i & 2) == 0 ? -b.extents.y : b.extents.y), b.center.z + ((i & 4) == 0 ? -b.extents.z : b.extents.z));
+                Vector3 p = m.MultiplyPoint3x4(c);
+                if (i == 0) r = new Bounds(p, Vector3.zero); else r.Encapsulate(p);
+            }
+            return r;
+        }
+#endif
 
         /// <summary>
         /// The matrix that takes a renderer's world bounds into the model's frame. A static-batched part keeps its bounds
@@ -1720,9 +1804,38 @@ namespace RVRepairVan.Base
             for (int i = 0; i < p.Materials.Length && i < mats.Length; i++) p.Materials[i] = mats[i];
         }
 
+        // A redrawn part is culled by the box of its whole batch mesh, moved along with the RV. The windshield's batch
+        // holds only the cab glass, so its box ends just under the eye of a player standing on the dashboard, and the
+        // windshield vanished there while the RV was away from home. The boxes get a margin while the redraw runs; at
+        // home the batch meshes draw with their own boxes again.
+        private const float BoundsMargin = 10f;
+        private static readonly Dictionary<IntPtr, (Mesh Mesh, Bounds Bounds)> _widened = new Dictionary<IntPtr, (Mesh, Bounds)>();
+
+        private static void WidenBounds(Mesh mesh)
+        {
+            if (_widened.ContainsKey(mesh.Pointer)) return;
+            Bounds b = mesh.bounds;
+            _widened[mesh.Pointer] = (mesh, b);
+            b.Expand(BoundsMargin * 2f);
+            mesh.bounds = b;
+        }
+
+        private static void RestoreBounds()
+        {
+            int gone = 0;
+            foreach (var w in _widened.Values)
+            {
+                if (w.Mesh == null) { gone++; continue; }
+                w.Mesh.bounds = w.Bounds;
+            }
+            if (gone > 0) Core.Log.Warning("[Mobile] " + gone + " widened batch mesh(es) gone before their bounds were restored.");
+            _widened.Clear();
+        }
+
         private static void ReleaseStaticParts()
         {
             if (_draw != null) { MelonCoroutines.Stop(_draw); _draw = null; }
+            RestoreBounds();
             int back = 0;
             foreach (StaticPart p in _static) if (p.Renderer != null) { p.Renderer.forceRenderingOff = false; back++; }
             if (back != _static.Count) Core.Log.Warning("[Mobile] " + (_static.Count - back) + " static part(s) gone before restore.");

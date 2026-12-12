@@ -96,7 +96,7 @@ namespace RVRepairVan.Patches
             new[] { "rvegg", "the easter-egg props; 'look <prop>' parks the camera, 'at <prop> x y z' moves one, 'pizza x z' drops the pizza, 'wall' measures the wall gaps, 'garages' lists roofs", "rvegg look Book" },
             new[] { "rvbattery", "the RV's flat battery; 'dead' / 'fix' set it, 'age 4' makes the RV stand 4 days", "rvbattery age 4" },
             new[] { "rvthanks", "the line Marco says for the product in hand", "rvthanks" },
-            new[] { "rvdrive", "use the RV's wheel (needs the engine upgrade); 'seat' the passenger chair, 'creator' skips the character creator, 'board' stands you in the RV, 'station pack|mix|fill|task|close|drift' uses, fills or measures a station, 'ride 10' logs the ride, 'arrest' arrests you, 'home' snaps it back, 'info' dumps state, 'gas 1 0' drives", "rvdrive" },
+            new[] { "rvdrive", "use the RV's wheel (needs the engine upgrade); 'seat' the passenger chair, 'creator' skips the character creator, 'board' stands you in the RV, 'station pack|mix|fill|task|close|drift' uses, fills or measures a station, 'ride 10' logs the ride, 'arrest' arrests you, 'sleep' starts the night (host), 'marco' runs Marco's vehicle recovery, 'home' snaps it back, 'info' dumps state, 'gas 1 0' drives", "rvdrive" },
             new[] { "rvtilt", "how far each placed item in the RV leans against it; 'redo' sets every pose again, 'vanilla' toggles the fix, 'lean 8' rolls and 'pitch 8' pitches the parked RV", "rvtilt redo" },
             new[] { "rvpour", "tip a beaker on the RV's chemistry station against its joint and log whether the game pours; 'vanilla' toggles the fix", "rvpour tip 0.9 3" },
             new[] { "rvcook", "begin a cook on the RV's chemistry station and tip its pourable with played-in keys; logs tilt, contacts and pose writes", "rvcook tilt 1 4" },
@@ -272,6 +272,34 @@ namespace RVRepairVan.Patches
                             var me = Il2CppScheduleOne.PlayerScripts.Player.Local;
                             if (me == null) Core.Log.Warning("[Debug] arrest: no local player.");
                             else { me.Arrest_Server(); Core.Log.Msg("[Debug] arrest: the local player is arrested."); }
+                        }
+                        else if (parts.Length > 1 && parts[1].ToLower() == "sleep")
+                        {
+                            // The night as the game runs it once every player is ready, wherever they are: a driver who
+                            // pressed Sleep earlier and walked off stays ready, so the night can start at the wheel.
+                            var sc = Il2CppScheduleOne.DevUtilities.NetworkSingleton<Il2CppScheduleOne.GameTime.SleepController>.Instance;
+                            if (sc == null) Core.Log.Warning("[Debug] sleep: no SleepController.");
+                            else if (!Il2CppFishNet.InstanceFinder.IsServer) Core.Log.Warning("[Debug] sleep: host only.");
+                            else { sc.StartSleep(); Core.Log.Msg("[Debug] sleep: the night starts now."); }
+                        }
+                        else if (parts.Length > 1 && parts[1].ToLower() == "marco")
+                        {
+                            // Marco's "My vehicle is stuck" choice, without the conversation.
+                            var marco = UnityEngine.Object.FindObjectOfType<Il2CppScheduleOne.NPCs.CharacterClasses.Marco>();
+                            var me = Il2CppScheduleOne.PlayerScripts.Player.Local;
+                            if (marco == null) Core.Log.Warning("[Debug] marco: Marco is not in the scene.");
+                            else if (me == null || me.LastDrivenVehicle == null) Core.Log.Warning("[Debug] marco: no last driven vehicle.");
+                            else
+                            {
+                                Core.Log.Msg("[Debug] marco: recovering " + me.LastDrivenVehicle.name + " from " + me.LastDrivenVehicle.transform.position.ToString("F1") + ".");
+                                marco.RecoverVehicle();
+                                Core.Log.Msg("[Debug] marco: the vehicle now stands at " + me.LastDrivenVehicle.transform.position.ToString("F1") + ".");
+                            }
+                        }
+                        else if (parts.Length > 1 && parts[1].ToLower() == "glass")
+                        {
+                            // The redrawn see-through parts: their mesh, bounds and material; 'narrow'/'widen' switch the bounds margin.
+                            Base.RvMobile.DebugGlass(parts.Length > 2 ? parts[2].ToLower() : "");
                         }
                         else if (parts.Length > 1 && parts[1].ToLower() == "creator")
                         {
