@@ -117,7 +117,8 @@ namespace RVRepairVan.Base
             _framePrevPos = pos;
             if (v.magnitude > MaxSpeed)
             {
-                Core.Log.Msg("[Cargo] the RV jumped " + (v.magnitude * dt).ToString("F1") + " m in one frame - the cargo does not feel that.");
+                Core.Log.Msg("[Cargo] the RV jumped " + (v.magnitude * dt).ToString("F1") + " m in one frame (frame " + (dt * 1000f).ToString("0") + " ms)"
+                    + Patches.RvWarpProbe.Recent() + " - the cargo does not feel that.");
                 _vel = _acc = Vector3.zero;
                 _frameHave = false;
                 return;
