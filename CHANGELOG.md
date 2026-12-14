@@ -4,6 +4,13 @@ All notable changes to RVRepairVan are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [4.5.1] - 2026-12-14
+
+### Fixed
+
+- Marco's "My vehicle is stuck" parks the RV in his yard. It used to wedge it between the shop sign, the hall and the phone booth.
+- The driving camera comes back after a night that starts while you sit at the RV's wheel. It used to stay where you got in.
+
 ## [4.5.0] - 2026-12-07
 
 ### Added
