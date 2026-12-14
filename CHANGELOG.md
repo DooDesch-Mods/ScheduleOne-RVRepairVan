@@ -4,6 +4,16 @@ All notable changes to RVRepairVan are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [4.5.2] - 2026-12-14
+
+### Fixed
+
+- Pouring at the chemistry station and mixing station fills the boiling flask and the bowl again with the RV parked away from home. Nothing arrived there before.
+
+### Changed
+
+- The log names whatever moves the RV while you drive, so a report of the RV jumping or warping can be traced.
+
 ## [4.5.1] - 2026-12-14
 
 ### Fixed
