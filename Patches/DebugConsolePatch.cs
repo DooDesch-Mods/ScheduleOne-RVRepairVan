@@ -298,7 +298,7 @@ namespace RVRepairVan.Patches
                         }
                         else if (parts.Length > 1 && parts[1].ToLower() == "glass")
                         {
-                            // The redrawn see-through parts: their mesh, bounds and material; 'narrow'/'widen' switch the bounds margin.
+                            // The redrawn see-through parts: their mesh, bounds and material.
                             Base.RvMobile.DebugGlass(parts.Length > 2 ? parts[2].ToLower() : "");
                         }
                         else if (parts.Length > 1 && parts[1].ToLower() == "creator")

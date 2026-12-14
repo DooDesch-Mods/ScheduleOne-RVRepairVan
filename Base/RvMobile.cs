@@ -1620,9 +1620,7 @@ namespace RVRepairVan.Base
                 for (int i = 0; i < mats.Length; i++) part.Materials[i] = mats[i];
                 r.forceRenderingOff = true;
                 _static.Add(part);
-                WidenBounds(mesh);
             }
-            Core.LogDebug("[Mobile] " + _widened.Count + " batch mesh(es) of the redraw widened by " + BoundsMargin + " m.");
             if (skipped > 0) Core.Log.Warning("[Mobile] " + skipped + " static part(s) without a MeshRenderer or mesh stay at home.");
             if (waiting > 0) Core.LogDebug("[Mobile] " + waiting + " of " + _static.Count + " static part(s) hidden for now; they show in the redraw once fitted.");
             if (_draw != null) MelonCoroutines.Stop(_draw);
@@ -1671,7 +1669,7 @@ namespace RVRepairVan.Base
         private const int RepaintFrames = 10;
 
 #if DEBUG
-        /// <summary>Logs every redrawn see-through part with its mesh, bounds and material; 'narrow'/'widen' switch the bounds margin, 'occl' and 'queueN' are camera and queue switches.</summary>
+        /// <summary>Logs every redrawn see-through part with its mesh, bounds and material; 'occl' and 'queueN' switch occlusion culling and the glass render queue.</summary>
         internal static void DebugGlass(string mode)
         {
             Camera cam = Camera.main;
@@ -1692,14 +1690,6 @@ namespace RVRepairVan.Base
                 return;
             }
             if (_static.Count == 0 || _model == null) { Core.Log.Warning("[Debug] glass: no redrawn parts (RV at home or not spawned)."); return; }
-            if (mode == "narrow" || mode == "widen")
-            {
-                int n = _widened.Count;
-                RestoreBounds();
-                if (mode == "widen") foreach (StaticPart p in _static) WidenBounds(p.Mesh);
-                Core.Log.Msg("[Debug] glass: batch bounds " + (mode == "widen" ? "widened (" + _widened.Count + " mesh(es))" : "back to their own boxes (" + n + " mesh(es))") + ".");
-                return;
-            }
             Matrix4x4 delta = _model.localToWorldMatrix * _modelHomeInverse;
             int shown = 0;
             foreach (StaticPart p in _static)
@@ -1804,38 +1794,9 @@ namespace RVRepairVan.Base
             for (int i = 0; i < p.Materials.Length && i < mats.Length; i++) p.Materials[i] = mats[i];
         }
 
-        // A redrawn part is culled by the box of its whole batch mesh, moved along with the RV. The windshield's batch
-        // holds only the cab glass, so its box ends just under the eye of a player standing on the dashboard, and the
-        // windshield vanished there while the RV was away from home. The boxes get a margin while the redraw runs; at
-        // home the batch meshes draw with their own boxes again.
-        private const float BoundsMargin = 10f;
-        private static readonly Dictionary<IntPtr, (Mesh Mesh, Bounds Bounds)> _widened = new Dictionary<IntPtr, (Mesh, Bounds)>();
-
-        private static void WidenBounds(Mesh mesh)
-        {
-            if (_widened.ContainsKey(mesh.Pointer)) return;
-            Bounds b = mesh.bounds;
-            _widened[mesh.Pointer] = (mesh, b);
-            b.Expand(BoundsMargin * 2f);
-            mesh.bounds = b;
-        }
-
-        private static void RestoreBounds()
-        {
-            int gone = 0;
-            foreach (var w in _widened.Values)
-            {
-                if (w.Mesh == null) { gone++; continue; }
-                w.Mesh.bounds = w.Bounds;
-            }
-            if (gone > 0) Core.Log.Warning("[Mobile] " + gone + " widened batch mesh(es) gone before their bounds were restored.");
-            _widened.Clear();
-        }
-
         private static void ReleaseStaticParts()
         {
             if (_draw != null) { MelonCoroutines.Stop(_draw); _draw = null; }
-            RestoreBounds();
             int back = 0;
             foreach (StaticPart p in _static) if (p.Renderer != null) { p.Renderer.forceRenderingOff = false; back++; }
             if (back != _static.Count) Core.Log.Warning("[Mobile] " + (_static.Count - back) + " static part(s) gone before restore.");

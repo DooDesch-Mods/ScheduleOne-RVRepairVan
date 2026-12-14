@@ -138,13 +138,8 @@ def stage_glass(r):
     subprocess.run([sys.executable, S1, "--slot", r.slot, "fog", "off"], capture_output=True, timeout=30)
     subprocess.run([sys.executable, S1, "--slot", r.slot, "time", "1200"], capture_output=True, timeout=30)
     r.tp(15.6, 2.1, -17.85, yaw=90)
-    time.sleep(1)
-    r.check("the bounds margin can be taken off", any("back to their own boxes" in l for l in r.cmd("rvdrive glass narrow")), "")
-    time.sleep(1)
-    r.shot("elfrige-glass-without-margin")
-    r.check("the bounds margin is back on", any("widened" in l for l in r.cmd("rvdrive glass widen")), "")
-    time.sleep(1)
-    r.shot("elfrige-glass-with-margin")
+    time.sleep(1.5)
+    r.shot("elfrige-glass-on-the-dash")
 
 
 def main():
