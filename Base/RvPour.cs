@@ -3,6 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using HarmonyLib;
 using Il2CppScheduleOne.StationFramework;
+using Il2CppScheduleOne.Tools;
+using Il2CppScheduleOne.Vehicles;
 using UnityEngine;
 #if DEBUG
 using Il2CppScheduleOne.ObjectScripts;
@@ -71,6 +73,105 @@ namespace RVRepairVan.Base
             Core.Log.Error("[Pour] " + what + " failed - a pour in the tilted RV may not start: " + e);
         }
 
+        // --- the stream's hit ----------------------------------------------------------------------------------------
+        //
+        // A pour fills a vessel only while its particles hit a collider below a Fillable (PourableModule.ParticleCollision
+        // through ParticleCollisionDetector.OnParticleCollision). Unity names the hit by the rigidbody the collider belongs
+        // to. At home no rigidbody sits above a station's flask or bowl, so the hit names the vessel itself. Away the RV
+        // rides on the chassis, and its contents ride as kinematic bodies of their own (RvMobile.OwnBody) or in the
+        // chassis' body: the hit names that body ('RV Contents Container' or the chassis), no Fillable is found above it,
+        // and the stream pours into nothing. Here such a hit is handed on as a hit on the Fillable the stream falls into.
+
+#if DEBUG
+        /// <summary>rvpour hit vanilla: leave the stream's hit as the game reports it.</summary>
+        internal static bool DebugHitVanilla;
+        /// <summary>Names the stream hit during a fill probe, with the vessel each was credited to.</summary>
+        internal static readonly List<string> DebugHits = new List<string>();
+#endif
+        private const float StreamReach = 1.5f;     // how far below the spout a vessel still catches the stream
+        private const float StreamMargin = 0.08f;   // sideways slack: the stream leaves the spout with some speed
+        private static readonly HashSet<IntPtr> _hitNoted = new HashSet<IntPtr>();
+        private static bool _missNoted;
+        private static int _fillablesFrame = -1;
+        private static List<Fillable> _fillables;
+
+        /// <summary>
+        /// The object a stream hit should name, or null to keep the game's. Only a hit that names a body the RV carries
+        /// away from home, with no Fillable above it, is changed: it goes to the Fillable on the RV whose colliders lie
+        /// under the spout, nearest first.
+        /// </summary>
+        internal static GameObject ResolveHit(Component detector, GameObject other)
+        {
+            if (detector == null || other == null) return null;
+            LandVehicle chassis = RvMobile.Chassis;
+            if (chassis == null || !other.transform.IsChildOf(chassis.transform) || other.GetComponent<Rigidbody>() == null
+                || other.GetComponentInParent<Fillable>() != null)
+            {
+#if DEBUG
+                Note("'" + (other.transform.parent != null ? other.transform.parent.name + "/" : "") + other.name + "' (kept"
+                    + (other.GetComponentInParent<Fillable>() is Fillable kf ? ", fills '" + kf.name + "'" : ", no vessel") + ")");
+#endif
+                return null;
+            }
+#if DEBUG
+            if (DebugHitVanilla) { Note("'" + other.name + "' (fix off, kept)"); return null; }
+#endif
+            Fillable f = FillableUnder(detector.transform, chassis.transform);
+            if (f == null)
+            {
+                if (!_missNoted) { _missNoted = true; Core.Log.Msg("[Pour] a stream hit the RV at '" + other.name + "' with no vessel under the spout - nothing fills, as at home."); }
+#if DEBUG
+                Note("'" + other.name + "' (no vessel under the spout)");
+#endif
+                return null;
+            }
+            if (_hitNoted.Add(f.Pointer))
+                Core.Log.Msg("[Pour] a stream hit the RV's body '" + other.name + "' - credited to '" + f.name + "' under the spout, as at home.");
+#if DEBUG
+            Note("'" + other.name + "' -> '" + f.name + "'");
+#endif
+            return f.gameObject;
+        }
+
+#if DEBUG
+        private static void Note(string s)
+        {
+            if (_fillBeaker != null && !DebugHits.Contains(s)) DebugHits.Add(s);
+        }
+#endif
+
+        // The Fillable on the RV that the spout's stream falls into: its colliders' bounds, widened by the margin, cover the
+        // spout seen from above and lie below it within reach. The pourable's own Fillable (a beaker is both) is skipped.
+        private static Fillable FillableUnder(Transform spout, Transform rv)
+        {
+            if (Time.frameCount != _fillablesFrame || _fillables == null)
+            {
+                _fillables = new List<Fillable>(rv.GetComponentsInChildren<Fillable>());
+                _fillablesFrame = Time.frameCount;
+            }
+            PourableModule own = spout.GetComponentInParent<PourableModule>();
+            Transform ownItem = own != null ? (own.GetComponentInParent<StationItem>() is StationItem si ? si.transform : own.transform) : null;
+            Vector3 p = spout.position;
+            Fillable best = null;
+            float bestDrop = float.MaxValue;
+            foreach (Fillable f in _fillables)
+            {
+                if (f == null || !f.isActiveAndEnabled) continue;
+                if (ownItem != null && f.transform.IsChildOf(ownItem)) continue;
+                if (spout.IsChildOf(f.transform)) continue;
+                foreach (Collider c in f.GetComponentsInChildren<Collider>())
+                {
+                    if (c == null || !c.enabled) continue;
+                    Bounds b = c.bounds;
+                    if (p.x < b.min.x - StreamMargin || p.x > b.max.x + StreamMargin || p.z < b.min.z - StreamMargin || p.z > b.max.z + StreamMargin) continue;
+                    float drop = p.y - b.max.y;
+                    if (drop < -StreamMargin || drop > StreamReach) continue;
+                    if (drop < bestDrop) { bestDrop = drop; best = f; }
+                }
+            }
+            return best;
+        }
+
 #if DEBUG
         // --- rvpour tip: tips a chemistry station's beaker against its joint and records whether the game pours ---------
 
@@ -135,6 +236,7 @@ namespace RVRepairVan.Base
         /// <summary>Each physics step of a tip: hold the beaker lifted, push it over, record the game's pour state.</summary>
         internal static void FixedStep()
         {
+            FillStep();
             Beaker b = _beaker;
             if (b == null) return;
             if (b.WasCollected || _station == null) { _beaker = null; Core.Log.Warning("[Pour] tip: beaker or station gone mid-tip."); return; }
@@ -187,7 +289,168 @@ namespace RVRepairVan.Base
             DebugVanilla = on;
             Core.Log.Msg("[Pour] fix " + (on ? "off - pours are measured against world up as in the unmodded game." : "on."));
         }
+
+        internal static void SetHitVanilla(bool on)
+        {
+            DebugHitVanilla = on;
+            Core.Log.Msg("[Pour] hit fix " + (on ? "off - a stream hit is kept as the game reports it." : "on."));
+        }
+
+        // --- rvpour fill: pours a beaker into a station vessel on the RV and measures what arrives ----------------------
+
+        private static Beaker _fillBeaker;
+        private static ChemistryStation _fillStation;
+        private static Fillable _fillTarget;
+        private static string _fillWhich;
+        private static float _fillUntil, _fillBefore, _fillLevelBefore;
+        private static bool _fillTargetWasEnabled, _fillFunnelWas, _fillLogged;
+        private static float _fillStandPos = 1f;
+        private static Quaternion _fillTilt;
+        private static int _fillSteps, _fillPouring;
+
+        /// <summary>
+        /// rvpour fill [chem|mix] [seconds]: a beaker from the RV's chemistry station, filled, held tipped with its spout
+        /// above the boiling flask (chem) or the mixing station's bowl (mix), for the given time. The game pours it; the
+        /// result line says how much liquid the vessel received and what the stream hit.
+        /// </summary>
+        internal static void Fill(string which, float seconds)
+        {
+            Transform root = RVManager.Root;
+            RV rv = root != null ? root.GetComponent<RV>() : null;
+            if (rv == null || rv.Container == null) { Core.Log.Warning("[Pour] fill: RV contents not found."); return; }
+            ChemistryStation st = rv.Container.GetComponentInChildren<ChemistryStation>();
+            if (st == null) { Core.Log.Warning("[Pour] fill: no chemistry station in the RV - 'rvplace chemistrystation 90' first."); return; }
+            Fillable target;
+            if (which == "mix")
+            {
+                MixingStation ms = rv.Container.GetComponentInChildren<MixingStation>();
+                if (ms == null) { Core.Log.Warning("[Pour] fill: no mixing station in the RV - 'rvplace mixingstation 90' first."); return; }
+                target = ms.BowlFillable;
+            }
+            else { which = "chem"; target = st.BoilingFlask; }
+            if (target == null) { Core.Log.Warning("[Pour] fill: the " + which + " station has no vessel to fill."); return; }
+            if (_fillBeaker != null) { Core.Log.Warning("[Pour] fill: a fill already runs."); return; }
+            Beaker b = st.CreateBeaker();
+            if (b == null) { Core.Log.Warning("[Pour] fill: the station made no beaker."); return; }
+            st.StaticBeaker.gameObject.SetActive(false);
+            _fillStation = st; _fillTarget = target; _fillWhich = which;
+            _fillTargetWasEnabled = target.FillableEnabled;
+            target.FillableEnabled = true;
+            if (which == "chem" && st.LabStand != null)
+            {
+                // The cook pours through the funnel with the flask lowered under it.
+                _fillStandPos = st.LabStand.CurrentPosition;
+                _fillFunnelWas = st.LabStand.FunnelEnabled;
+                st.LabStand.FunnelEnabled = true;
+                st.LabStand.SetPosition(0f);
+            }
+            _fillBefore = target.GetTotalLiquidVolume();
+            DebugHits.Clear();
+            MelonCoroutines.Start(StartFill(b, seconds));
+        }
+
+        private static IEnumerator StartFill(Beaker b, float seconds)
+        {
+            yield return null;
+            yield return null;
+            if (_fillWhich == "chem") yield return new WaitForSeconds(1.5f);   // the lab stand lowers the flask
+            if (b == null || b.WasCollected) { Core.Log.Warning("[Pour] fill: the beaker was gone before the pour."); EndFill(); yield break; }
+            PourableModule p = b.Pourable;
+            if (p == null || p.PourPoint == null) { Core.Log.Warning("[Pour] fill: the beaker has no pourable module or spout."); UnityEngine.Object.Destroy(b.gameObject); EndFill(); yield break; }
+            b.SetStatic(false);
+            p.ActivateModule(b);
+            b.Fillable.enabled = false;
+            p.SetLiquidLevel(p.LiquidCapacity_L * 0.8f);
+            Rigidbody rb = b.Draggable.Rb;
+            rb.isKinematic = true;
+            rb.detectCollisions = false;
+            // Tip it about its own forward axis to the side that turns the spout furthest from up.
+            Quaternion r0 = b.transform.rotation;
+            Vector3 lf = Quaternion.Inverse(r0) * p.PourPoint.forward;
+            Quaternion a = Quaternion.AngleAxis(125f, r0 * Vector3.forward), c = Quaternion.AngleAxis(-125f, r0 * Vector3.forward);
+            _fillTilt = Vector3.Angle(Vector3.up, a * r0 * lf) >= Vector3.Angle(Vector3.up, c * r0 * lf) ? a : c;
+            _fillTilt = Quaternion.Inverse(_fillStation.ItemContainer.rotation) * _fillTilt * r0;   // kept in the station's frame
+            _fillLevelBefore = p.LiquidLevel;
+            _fillSteps = _fillPouring = 0;
+            _fillUntil = Time.time + seconds;
+            _fillBeaker = b;
+            Core.Log.Msg("[Pour] fill: beaker over '" + _fillTarget.name + "' (" + _fillWhich + ") for " + seconds.ToString("F1") + " s, vessel holds "
+                + _fillBefore.ToString("F3") + " L, chassis " + (RvMobile.Chassis != null ? "out" : "home") + ", hit fix " + (DebugHitVanilla ? "off" : "on") + ".");
+            string cols = "";
+            foreach (Collider col in _fillTarget.GetComponentsInChildren<Collider>(true))
+                cols += (cols.Length > 0 ? "; " : "") + "'" + col.name + "' " + (col.enabled && col.gameObject.activeInHierarchy ? "on" : "off") + (col.isTrigger ? " trigger" : "")
+                    + " top " + col.bounds.max.y.ToString("F2") + " centre " + col.bounds.center.ToString("F2");
+            LabStand ls = _fillStation.LabStand;
+            Core.Log.Msg("[Pour] fill: vessel colliders " + (cols.Length > 0 ? cols : "none") + ". Lab stand at " + (ls != null ? ls.CurrentPosition.ToString("F2") : "-")
+                + ", funnel " + (ls != null && ls.Funnel != null ? (ls.Funnel.gameObject.activeInHierarchy ? "out at " + ls.Funnel.position.ToString("F2") : "hidden") : "-")
+                + ", spout forward " + p.PourPoint.forward.ToString("F2") + " before the tip.");
+            _fillLogged = false;
+        }
+
+        /// <summary>Each physics step of a fill: hold the spout above the vessel, tipped.</summary>
+        private static void FillStep()
+        {
+            Beaker b = _fillBeaker;
+            if (b == null) return;
+            if (b.WasCollected || _fillTarget == null || _fillStation == null) { _fillBeaker = null; Core.Log.Warning("[Pour] fill: beaker or vessel gone mid-pour."); EndFill(); return; }
+            PourableModule p = b.Pourable;
+            Bounds top = default;
+            bool any = false;
+            foreach (Collider col in _fillTarget.GetComponentsInChildren<Collider>())
+            {
+                if (col == null || !col.enabled) continue;
+                if (!any) { top = col.bounds; any = true; } else top.Encapsulate(col.bounds);
+            }
+            Vector3 aim = any ? new Vector3(top.center.x, top.max.y + 0.15f, top.center.z) : _fillTarget.transform.position + Vector3.up * 0.3f;
+            Transform funnel = _fillWhich == "chem" && _fillStation.LabStand != null ? _fillStation.LabStand.Funnel : null;
+            if (funnel != null && funnel.gameObject.activeInHierarchy) aim = funnel.position + Vector3.up * 0.15f;
+            b.transform.rotation = _fillStation.ItemContainer.rotation * _fillTilt;
+            b.transform.position += aim - p.PourPoint.position;
+            if (!_fillLogged)
+            {
+                _fillLogged = true;
+                Core.Log.Msg("[Pour] fill: spout held at " + p.PourPoint.position.ToString("F2") + ", pointing " + p.PourPoint.forward.ToString("F2") + " ("
+                    + Vector3.Angle(Vector3.up, p.PourPoint.forward).ToString("F0") + " deg from up), aimed " + (funnel != null && funnel.gameObject.activeInHierarchy ? "over the funnel" : "over the vessel") + ".");
+            }
+            _fillSteps++;
+            if (p.IsPouring) _fillPouring++;
+            if (Time.time < _fillUntil) return;
+            float after = _fillTarget.GetTotalLiquidVolume();
+            float got = after - _fillBefore;
+            Core.Log.Msg("[Pour] fill result: " + (got > 0.0001f ? "FILLED" : "NOT FILLED") + " '" + _fillTarget.name + "' (" + _fillWhich + ") got "
+                + got.ToString("F3") + " L, beaker " + _fillLevelBefore.ToString("F3") + " -> " + p.LiquidLevel.ToString("F3") + " L, pouring in " + _fillPouring + " of "
+                + _fillSteps + " step(s). Hit fix " + (DebugHitVanilla ? "off" : "on") + ", chassis " + (RvMobile.Chassis != null ? "out" : "home")
+                + ". Stream hits: " + (DebugHits.Count > 0 ? string.Join(", ", DebugHits) : "none") + ".");
+            UnityEngine.Object.Destroy(b.gameObject);
+            _fillBeaker = null;
+            EndFill();
+        }
+
+        private static void EndFill()
+        {
+            if (_fillTarget != null) { _fillTarget.ResetContents(); _fillTarget.FillableEnabled = _fillTargetWasEnabled; }
+            if (_fillStation != null)
+            {
+                _fillStation.StaticBeaker.gameObject.SetActive(true);
+                if (_fillWhich == "chem" && _fillStation.LabStand != null) { _fillStation.LabStand.SetPosition(_fillStandPos); _fillStation.LabStand.FunnelEnabled = _fillFunnelWas; }
+            }
+            _fillTarget = null; _fillStation = null;
+        }
 #endif
+    }
+
+    [HarmonyPatch(typeof(ParticleCollisionDetector), nameof(ParticleCollisionDetector.OnParticleCollision))]
+    internal static class RvPourHitPatch
+    {
+        private static bool Prefix(ParticleCollisionDetector __instance, GameObject other)
+        {
+            GameObject to;
+            try { to = RvPour.ResolveHit(__instance, other); }
+            catch (Exception e) { RvPour.Failed("finding the vessel under a stream in the RV", e); return true; }
+            if (to == null) return true;
+            if (__instance.onCollision != null) __instance.onCollision.Invoke(to);
+            return false;
+        }
     }
 
     [HarmonyPatch(typeof(PourableModule), "UpdatePouring")]

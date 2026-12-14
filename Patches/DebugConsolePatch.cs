@@ -98,7 +98,7 @@ namespace RVRepairVan.Patches
             new[] { "rvthanks", "the line Marco says for the product in hand", "rvthanks" },
             new[] { "rvdrive", "use the RV's wheel (needs the engine upgrade); 'seat' the passenger chair, 'creator' skips the character creator, 'board' stands you in the RV, 'station pack|mix|fill|task|close|drift' uses, fills or measures a station, 'ride 10' logs the ride, 'arrest' arrests you, 'sleep' starts the night (host), 'marco' runs Marco's vehicle recovery, 'home' snaps it back, 'info' dumps state, 'gas 1 0' drives", "rvdrive" },
             new[] { "rvtilt", "how far each placed item in the RV leans against it; 'redo' sets every pose again, 'vanilla' toggles the fix, 'lean 8' rolls and 'pitch 8' pitches the parked RV", "rvtilt redo" },
-            new[] { "rvpour", "tip a beaker on the RV's chemistry station against its joint and log whether the game pours; 'vanilla' toggles the fix", "rvpour tip 0.9 3" },
+            new[] { "rvpour", "tip a beaker on the RV's chemistry station against its joint and log whether the game pours; 'vanilla' toggles the fix; 'fill chem|mix 3' pours a beaker into the boiling flask or mixing bowl and logs what arrives, 'hit vanilla' toggles the stream fix", "rvpour fill chem 3" },
             new[] { "rvcook", "begin a cook on the RV's chemistry station and tip its pourable with played-in keys; logs tilt, contacts and pose writes", "rvcook tilt 1 4" },
             new[] { "rvcargo", "how the first loose body in the driving RV moves against it, per physics step and per frame; 'vanilla' toggles the fix, 'pin' holds it like a poured bag", "rvcargo probe 4" },
             new[] { "rvinterior", "the RV's furniture: unlocked, out, box and refit block per part; 'rvinterior bed' takes a part out or puts it back, 'all out|in' every part, 'renderers' lists whether each piece draws", "rvinterior bed" },
@@ -391,6 +391,13 @@ namespace RVRepairVan.Patches
                         break;
                     case "rvpour":   // 'rvpour tip [level] [seconds]' tips the RV chemistry station's beaker, 'vanilla' toggles the fix
                         if (parts.Length > 1 && parts[1] == "vanilla") { Base.RvPour.SetVanilla(!Base.RvPour.DebugVanilla); break; }
+                        if (parts.Length > 2 && parts[1] == "hit" && parts[2] == "vanilla") { Base.RvPour.SetHitVanilla(!Base.RvPour.DebugHitVanilla); break; }
+                        if (parts.Length > 1 && parts[1] == "fill")
+                        {
+                            Base.RvPour.Fill(parts.Length > 2 ? parts[2].ToLower() : "chem",
+                                parts.Length > 3 && float.TryParse(parts[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float fs) ? fs : 3f);
+                            break;
+                        }
                         {
                             var inv = System.Globalization.CultureInfo.InvariantCulture;
                             var num = System.Globalization.NumberStyles.Float;
