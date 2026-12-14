@@ -100,6 +100,7 @@ namespace RVRepairVan.Quests
                     case RvOp.MobileReport: Base.RvMobile.HostOnClientReport(m.A, m.B); break;
                     case RvOp.BatterySwap: Base.RvBattery.HostOnSwap(); break;
                     case RvOp.ArrestHome: Base.RvMobile.HostOnArrestHome(m.A); break;
+                    case RvOp.RecoverHome: Base.RvMobile.HostOnRecoverHome(m.A); break;
                     case RvOp.HatchRequest: Base.RvHatch.HostOnRequest(m.A); break;
                     case RvOp.RiderPose: Base.RvRiders.OnPose(m); break;
 #if DEBUG

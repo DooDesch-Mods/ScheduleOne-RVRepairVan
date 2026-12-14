@@ -32,6 +32,7 @@ namespace RVRepairVan.Net
         HatchRequest = 19,   // client wants the roof hatch open (A = 1) or shut (A = 0)
         RiderPose = 20,      // a rider's place in the moving RV: A = their player ObjectId, B/C = packed pose, B = -1 left (RvRiders); relayed to everyone
         AskedBuildOuts = 21, // client asked Marco what more he can do to the RV
+        RecoverHome = 22,    // Marco recovered the RV for a client and his yard was taken - A = chassis; the host sends the RV home
         // RequestSnapshot carries A = the client's mod version (NetworkBus.VersionCode), 0 from builds before it existed.
         // Paid intents (PayRepair, MingPayLoss, MarcoPayLoss, BuyUpgrade) also carry B = ticket, C = amount paid.
 
