@@ -296,6 +296,14 @@ namespace RVRepairVan.Patches
                                 Core.Log.Msg("[Debug] marco: the vehicle now stands at " + me.LastDrivenVehicle.transform.position.ToString("F1") + ".");
                             }
                         }
+                        else if (parts.Length > 1 && parts[1].ToLower() == "marcorv")
+                        {
+                            // Marco's "My RV is stuck" choice, without the conversation.
+                            var rv = Base.RvMobile.Chassis;
+                            Core.Log.Msg("[Debug] marcorv: choice visible=" + Garage.RvRecovery.ChoiceVisible() + ", RV at " + (rv != null ? rv.transform.position.ToString("F1") : "none") + ".");
+                            Garage.RvRecovery.OnChoiceChosen();
+                            Core.Log.Msg("[Debug] marcorv: the RV now stands at " + (rv != null ? rv.transform.position.ToString("F1") : "none") + ".");
+                        }
                         else if (parts.Length > 1 && parts[1].ToLower() == "glass")
                         {
                             // The redrawn see-through parts: their mesh, bounds and material.

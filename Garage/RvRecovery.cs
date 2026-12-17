@@ -34,6 +34,27 @@ namespace RVRepairVan.Garage
             return true;
         }
 
+        /// <summary>The "My RV is stuck" choice: the RV is repaired and out of Marco's garage.</summary>
+        internal static bool ChoiceVisible()
+        {
+            if (!RVRepairVan.Config.RVRepairVanPreferences.Enabled) return false;
+            if (!RVRepairVan.Persistence.RepairStateStore.GetRepaired()) return false;
+            return RvMobile.Chassis != null && !RvGarage.InGarage();
+        }
+
+        internal static void OnChoiceChosen()
+        {
+            try
+            {
+                LandVehicle rv = RvMobile.Chassis;
+                if (rv == null) { Core.Log.Warning("[Garage] \"My RV is stuck\" chosen but the RV is not out - nothing to recover."); return; }
+                if (rv.IsOccupied) { Core.Log.Msg("[Garage] \"My RV is stuck\": someone sits in the RV, it stays."); return; }
+                Core.Log.Msg("[Garage] \"My RV is stuck\" chosen at Marco's.");
+                Recover(rv);
+            }
+            catch (Exception e) { Core.Log.Error("[Garage] Marco's recovery of the RV by choice failed: " + e); }
+        }
+
         private static BodyshopBay Yard()
         {
             var garage = BodyshopApi.Garage(BodyshopApi.MarcoGarage);
