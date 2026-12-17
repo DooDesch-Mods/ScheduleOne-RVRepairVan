@@ -4,6 +4,12 @@ All notable changes to RVRepairVan are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [4.5.3] - 2026-12-17
+
+### Fixed
+
+- Marco offers "My RV is stuck" while the RV is out. It sends the RV to his yard, also when you drove another vehicle last. The game's own "My vehicle is stuck" only moves the last driven vehicle, so it moved the van and left the RV stuck.
+
 ## [4.5.2] - 2026-12-14
 
 ### Fixed
