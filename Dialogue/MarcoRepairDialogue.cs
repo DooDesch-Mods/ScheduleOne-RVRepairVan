@@ -142,6 +142,21 @@ namespace RVRepairVan.Dialogue
                 more.onChoosen.AddListener((Action)(() => WorldSay(FindMarco(), Garage.RvGarage.AskMoreLine())));
                 dc.AddDialogueChoice(more, Questline.MarcoPriorityTop - 11);
 
+                // The game's "My vehicle is stuck" recovers the last driven vehicle, which is the van when the player
+                // drove that after the RV. This choice recovers the RV itself.
+                var stuck = new DialogueController.DialogueChoice
+                {
+                    Enabled = true,
+                    ChoiceText = L10n.T("My RV is stuck"),
+                    Conversation = null,
+                    Priority = Questline.MarcoPriorityTop - 12
+                };
+                Func<bool, bool> stuckShow = (_) => { try { return Garage.RvRecovery.ChoiceVisible(); } catch (Exception e) { Core.Swallowed("MarcoRepairDialogue.StuckShowCheck", e); return false; } };
+                stuck.shouldShowCheck = DelegateSupport.ConvertDelegate<DialogueController.DialogueChoice.ShouldShowCheck>(stuckShow);
+                stuck.onChoosen = new UnityEvent();
+                stuck.onChoosen.AddListener((Action)Garage.RvRecovery.OnChoiceChosen);
+                dc.AddDialogueChoice(stuck, Questline.MarcoPriorityTop - 12);
+
                 _injected = true;
                 Core.Log.Msg("[Marco] RV repair dialogue injected.");
             }

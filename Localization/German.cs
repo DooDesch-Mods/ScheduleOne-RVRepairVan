@@ -132,6 +132,7 @@ namespace RVRepairVan.Localization
                 // Marco's bodyshop: the RV's furniture and the workshop floor
                 ["RV"] = "Wohnmobil",
                 ["Can you do more to the RV?"] = "Kannst du noch mehr am Wohnmobil machen?",
+                ["My RV is stuck"] = "Mein Wohnmobil steckt fest",
                 ["Park her on the lot out front, then tell me to pimp your ride. The workshop floor goes in there."] =
                     "Stell sie vorne auf den Parkplatz und sag mir dann, ich soll deine Karre aufmotzen. Da kommt der Werkstattboden rein.",
                 ["Paint and furniture on the lot out front, crew room and loading dock right here. Just say the word."] =
