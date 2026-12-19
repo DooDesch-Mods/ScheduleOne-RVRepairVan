@@ -121,12 +121,13 @@ namespace RVRepairVan.Dialogue
                         Conversation = null,
                         Priority = Questline.MarcoPriorityTop - 7 - u
                     };
-                    Func<bool, bool> show = (_) => { try { return Base.RvUpgrades.Available(up); } catch (Exception e) { Core.Swallowed("MarcoRepairDialogue.UpgradeShowCheck", e); return false; } };
+                    Func<bool, bool> show = (_) => { try { return Base.RvUpgrades.Offered(up); } catch (Exception e) { Core.Swallowed("MarcoRepairDialogue.UpgradeShowCheck", e); return false; } };
                     uc.shouldShowCheck = DelegateSupport.ConvertDelegate<DialogueController.DialogueChoice.ShouldShowCheck>(show);
                     uc.onChoosen = new UnityEvent();
                     uc.onChoosen.AddListener((Action)(() => Base.RvUpgrades.Buy(up)));
                     dc.AddDialogueChoice(uc, Questline.MarcoPriorityTop - 7 - u);
                     _upgradeChoices[u] = uc;
+                    ChoiceValidity.Set(uc, () => Base.RvUpgrades.Blocked(up), "upgrade " + up);
                 }
 
                 var more = new DialogueController.DialogueChoice
@@ -136,11 +137,12 @@ namespace RVRepairVan.Dialogue
                     Conversation = null,
                     Priority = Questline.MarcoPriorityTop - 11
                 };
-                Func<bool, bool> moreShow = (_) => { try { return Garage.RvGarage.AskMoreVisible(); } catch (Exception e) { Core.Swallowed("MarcoRepairDialogue.MoreShowCheck", e); return false; } };
+                Func<bool, bool> moreShow = (_) => { try { return Garage.RvGarage.AskMoreShown(); } catch (Exception e) { Core.Swallowed("MarcoRepairDialogue.MoreShowCheck", e); return false; } };
                 more.shouldShowCheck = DelegateSupport.ConvertDelegate<DialogueController.DialogueChoice.ShouldShowCheck>(moreShow);
                 more.onChoosen = new UnityEvent();
                 more.onChoosen.AddListener((Action)(() => WorldSay(FindMarco(), Garage.RvGarage.AskMoreLine())));
                 dc.AddDialogueChoice(more, Questline.MarcoPriorityTop - 11);
+                ChoiceValidity.Set(more, Garage.RvGarage.AskMoreBlocked, "more");
 
                 // The game's "My vehicle is stuck" recovers the last driven vehicle, which is the van when the player
                 // drove that after the RV. This choice recovers the RV itself.
@@ -151,11 +153,12 @@ namespace RVRepairVan.Dialogue
                     Conversation = null,
                     Priority = Questline.MarcoPriorityTop - 12
                 };
-                Func<bool, bool> stuckShow = (_) => { try { return Garage.RvRecovery.ChoiceVisible(); } catch (Exception e) { Core.Swallowed("MarcoRepairDialogue.StuckShowCheck", e); return false; } };
+                Func<bool, bool> stuckShow = (_) => { try { return Garage.RvRecovery.ChoiceShown(); } catch (Exception e) { Core.Swallowed("MarcoRepairDialogue.StuckShowCheck", e); return false; } };
                 stuck.shouldShowCheck = DelegateSupport.ConvertDelegate<DialogueController.DialogueChoice.ShouldShowCheck>(stuckShow);
                 stuck.onChoosen = new UnityEvent();
                 stuck.onChoosen.AddListener((Action)Garage.RvRecovery.OnChoiceChosen);
                 dc.AddDialogueChoice(stuck, Questline.MarcoPriorityTop - 12);
+                ChoiceValidity.Set(stuck, Garage.RvRecovery.ChoiceBlocked, "stuck");
 
                 _injected = true;
                 Core.Log.Msg("[Marco] RV repair dialogue injected.");
