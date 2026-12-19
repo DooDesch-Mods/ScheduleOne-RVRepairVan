@@ -4,6 +4,12 @@ All notable changes to RVRepairVan are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [4.5.4] - 2026-12-19
+
+### Fixed
+
+- Marco now offers "My RV is stuck" in the Questline quest mode too. 4.5.3 only added it in Simple mode.
+
 ## [4.5.3] - 2026-12-17
 
 ### Fixed
