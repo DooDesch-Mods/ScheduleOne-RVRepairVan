@@ -617,6 +617,10 @@ namespace RVRepairVan.Quests
             }
             AddChoice(marco, L10n.T("Can you do more to the RV?"), MarcoPriorityTop - 11,
                 () => Garage.RvGarage.AskMoreVisible(), OnMarcoMore);
+            // The game's "My vehicle is stuck" recovers the last driven vehicle, which is the van when the player
+            // drove that after the RV. This choice recovers the RV itself, in both quest modes.
+            AddChoice(marco, L10n.T("My RV is stuck"), MarcoPriorityTop - 12,
+                () => Garage.RvRecovery.ChoiceVisible(), Garage.RvRecovery.OnChoiceChosen);
             Core.LogDebug("[Questline] Marco dialogue injected" + (degraded ? " (degraded)." : "."));
             return true;
         }
