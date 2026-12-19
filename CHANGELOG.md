@@ -4,6 +4,13 @@ All notable changes to RVRepairVan are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [4.5.5] - 2026-12-19
+
+### Changed
+
+- Marco's RV choices stay listed when they do not apply, greyed out with the reason, like "Pimp my ride".
+- "My RV is stuck" shows once the RV is repaired, with "The RV is at home" or "Already in the shop" when it can't help.
+
 ## [4.5.4] - 2026-12-19
 
 ### Fixed
