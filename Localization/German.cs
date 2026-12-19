@@ -133,6 +133,10 @@ namespace RVRepairVan.Localization
                 ["RV"] = "Wohnmobil",
                 ["Can you do more to the RV?"] = "Kannst du noch mehr am Wohnmobil machen?",
                 ["My RV is stuck"] = "Mein Wohnmobil steckt fest",
+                ["Needs the work floor"] = "Braucht den Arbeitsboden",
+                ["Already in the shop"] = "Schon in der Werkstatt",
+                ["The RV is at home"] = "Das Wohnmobil ist zu Hause",
+                ["Someone is in the RV"] = "Jemand ist im Wohnmobil",
                 ["Park her on the lot out front, then tell me to pimp your ride. The workshop floor goes in there."] =
                     "Stell sie vorne auf den Parkplatz und sag mir dann, ich soll deine Karre aufmotzen. Da kommt der Werkstattboden rein.",
                 ["Paint and furniture on the lot out front, crew room and loading dock right here. Just say the word."] =

@@ -1,4 +1,5 @@
 using System;
+using DooDesch.Localization;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.NPCs.CharacterClasses;
 using Il2CppScheduleOne.PlayerScripts;
@@ -34,21 +35,32 @@ namespace RVRepairVan.Garage
             return true;
         }
 
-        /// <summary>The "My RV is stuck" choice: the RV is repaired and out of Marco's garage.</summary>
-        internal static bool ChoiceVisible()
+        /// <summary>The "My RV is stuck" choice is listed once the RV is repaired.</summary>
+        internal static bool ChoiceShown()
         {
             if (!RVRepairVan.Config.RVRepairVanPreferences.Enabled) return false;
-            if (!RVRepairVan.Persistence.RepairStateStore.GetRepaired()) return false;
-            return RvMobile.Chassis != null && !RvGarage.InGarage();
+            return RVRepairVan.Persistence.RepairStateStore.GetRepaired();
         }
+
+        /// <summary>Why "My RV is stuck" is greyed out, or null when Marco can recover the RV now.</summary>
+        internal static string ChoiceBlocked()
+        {
+            LandVehicle rv = RvMobile.Chassis;
+            if (rv == null) return L10n.T("The RV is at home");
+            if (RvGarage.InGarage()) return L10n.T("Already in the shop");
+            if (rv.IsOccupied) return L10n.T("Someone is in the RV");
+            return null;
+        }
+
+        internal static bool ChoiceVisible() => ChoiceShown() && ChoiceBlocked() == null;
 
         internal static void OnChoiceChosen()
         {
             try
             {
+                string blocked = ChoiceBlocked();
+                if (blocked != null) { Core.Log.Msg("[Garage] \"My RV is stuck\" chosen but refused: " + blocked + "."); return; }
                 LandVehicle rv = RvMobile.Chassis;
-                if (rv == null) { Core.Log.Warning("[Garage] \"My RV is stuck\" chosen but the RV is not out - nothing to recover."); return; }
-                if (rv.IsOccupied) { Core.Log.Msg("[Garage] \"My RV is stuck\": someone sits in the RV, it stays."); return; }
                 Core.Log.Msg("[Garage] \"My RV is stuck\" chosen at Marco's.");
                 Recover(rv);
             }

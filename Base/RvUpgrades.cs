@@ -118,16 +118,26 @@ namespace RVRepairVan.Base
             }
         }
 
-        /// <summary>Should Marco offer this upgrade right now? Drives the dialogue choice's visibility check.</summary>
-        internal static bool Available(RvUpgrade up)
+        /// <summary>Does Marco list this upgrade? Drives the dialogue choice's visibility check. A missing prerequisite
+        /// does not hide it: the choice shows greyed out with <see cref="Blocked"/> as the reason.</summary>
+        internal static bool Offered(RvUpgrade up)
         {
             if (!IsValid(up)) return false;
             if (!RVRepairVanPreferences.Enabled || !RVRepairVanPreferences.UpgradesEnabled) return false;
             if (!RepairStateStore.GetRepaired()) return false;   // Marco sells build-outs, not repairs
-            if (Owned(up)) return false;
-            RvUpgrade need = Prerequisite(up);
-            return need == RvUpgrade.None || Owned(need);
+            return !Owned(up);
         }
+
+        /// <summary>Why a listed upgrade cannot be bought yet, or null when it can.</summary>
+        internal static string Blocked(RvUpgrade up)
+        {
+            RvUpgrade need = Prerequisite(up);
+            if (need == RvUpgrade.WorkshopFloor && !Owned(need)) return L10n.T("Needs the work floor");
+            return null;
+        }
+
+        /// <summary>Can this upgrade be bought right now?</summary>
+        internal static bool Available(RvUpgrade up) => Offered(up) && Blocked(up) == null;
 
         // --- buying ---------------------------------------------------------------------------------------
 

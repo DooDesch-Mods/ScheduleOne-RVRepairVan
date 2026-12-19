@@ -92,13 +92,15 @@ namespace RVRepairVan.Garage
 
         // ---- Marco's dialogue ------------------------------------------------------------------------------------
 
-        /// <summary>The "more for the RV" choice: repaired, build-outs on, and the RV not already in his yard.</summary>
-        internal static bool AskMoreVisible()
+        /// <summary>The "more for the RV" choice is listed once the RV is repaired and build-outs are on.</summary>
+        internal static bool AskMoreShown()
         {
             if (!RVRepairVanPreferences.Enabled || !RVRepairVanPreferences.UpgradesEnabled) return false;
-            if (!RepairStateStore.GetRepaired()) return false;
-            return !InGarage();
+            return RepairStateStore.GetRepaired();
         }
+
+        /// <summary>Why "more for the RV" is greyed out: the RV stands in his shop, where "Pimp my ride" applies.</summary>
+        internal static string AskMoreBlocked() => InGarage() ? L10n.T("Already in the shop") : null;
 
         internal static string AskMoreLine()
         {

@@ -116,6 +116,7 @@ namespace RVRepairVan
             // Wire the co-op bus dispatch regardless of quest mode - Simple mode also needs the host-authoritative
             // PayRepair round-trip (idempotent; no-op offline).
             Questline.InitNet();
+            RVRepairVan.Dialogue.ChoiceValidity.Reset();   // this scene's Marco choices register their grey-out anew
 
             if (RVRepairVanPreferences.QuestlineEnabled)
             {

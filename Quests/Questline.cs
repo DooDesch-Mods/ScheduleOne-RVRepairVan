@@ -613,14 +613,19 @@ namespace RVRepairVan.Quests
             {
                 Base.RvUpgrade up = UpgradeOrder[u];
                 _upgradeChoices[u] = AddChoice(marco, Base.RvUpgrades.ChoiceText(up), MarcoPriorityTop - 7 - u,
-                    () => Base.RvUpgrades.Available(up), () => Base.RvUpgrades.Buy(up));
+                    () => Base.RvUpgrades.Offered(up), () => Base.RvUpgrades.Buy(up));
+                RVRepairVan.Dialogue.ChoiceValidity.Set(_upgradeChoices[u], () => Base.RvUpgrades.Blocked(up), "upgrade " + up);
             }
-            AddChoice(marco, L10n.T("Can you do more to the RV?"), MarcoPriorityTop - 11,
-                () => Garage.RvGarage.AskMoreVisible(), OnMarcoMore);
+            // Choices that belong to the repaired RV stay listed and grey out with the reason, like the game's own
+            // "Pimp my ride". Only story steps that are not due yet stay hidden.
+            var more = AddChoice(marco, L10n.T("Can you do more to the RV?"), MarcoPriorityTop - 11,
+                () => Garage.RvGarage.AskMoreShown(), OnMarcoMore);
+            RVRepairVan.Dialogue.ChoiceValidity.Set(more, Garage.RvGarage.AskMoreBlocked, "more");
             // The game's "My vehicle is stuck" recovers the last driven vehicle, which is the van when the player
             // drove that after the RV. This choice recovers the RV itself, in both quest modes.
-            AddChoice(marco, L10n.T("My RV is stuck"), MarcoPriorityTop - 12,
-                () => Garage.RvRecovery.ChoiceVisible(), Garage.RvRecovery.OnChoiceChosen);
+            var stuck = AddChoice(marco, L10n.T("My RV is stuck"), MarcoPriorityTop - 12,
+                () => Garage.RvRecovery.ChoiceShown(), Garage.RvRecovery.OnChoiceChosen);
+            RVRepairVan.Dialogue.ChoiceValidity.Set(stuck, Garage.RvRecovery.ChoiceBlocked, "stuck");
             Core.LogDebug("[Questline] Marco dialogue injected" + (degraded ? " (degraded)." : "."));
             return true;
         }

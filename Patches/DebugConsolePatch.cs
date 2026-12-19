@@ -296,6 +296,20 @@ namespace RVRepairVan.Patches
                                 Core.Log.Msg("[Debug] marco: the vehicle now stands at " + me.LastDrivenVehicle.transform.position.ToString("F1") + ".");
                             }
                         }
+                        else if (parts.Length > 1 && parts[1].ToLower() == "choices")
+                        {
+                            // Marco's shown choices as the dialogue canvas asks for them: valid, or greyed out with the reason.
+                            var marco = UnityEngine.Object.FindObjectOfType<Il2CppScheduleOne.NPCs.CharacterClasses.Marco>();
+                            var dc = marco != null ? marco.GetComponentInChildren<Il2CppScheduleOne.Dialogue.DialogueController>() : null;
+                            var shown = dc != null ? dc._shownChoices : null;
+                            if (shown == null || shown.Count == 0) Core.Log.Warning("[Debug] choices: no Marco conversation with choices is open.");
+                            else
+                                for (int i = 0; i < shown.Count; i++)
+                                {
+                                    bool ok = dc.CheckChoice("GENERIC_CHOICE_" + i, out string reason);
+                                    Core.Log.Msg("[Debug] choices: '" + shown[i].ChoiceText + "' valid=" + ok + (ok ? "" : " reason='" + reason + "'"));
+                                }
+                        }
                         else if (parts.Length > 1 && parts[1].ToLower() == "marcorv")
                         {
                             // Marco's "My RV is stuck" choice, without the conversation.
