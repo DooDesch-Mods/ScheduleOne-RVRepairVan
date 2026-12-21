@@ -1680,6 +1680,29 @@ namespace RVRepairVan.Base
                 Core.Log.Msg("[Debug] glass: occlusion culling of " + cam.name + " now " + cam.useOcclusionCulling + ".");
                 return;
             }
+            if (mode == "flash" || mode == "flashoff")
+            {
+                // The phone's flashlight is switched by an input action; the console flips the same state.
+                var phone = Il2CppScheduleOne.DevUtilities.PlayerSingleton<Il2CppScheduleOne.UI.Phone.Phone>.Instance;
+                if (phone == null) { Core.Log.Warning("[Debug] glass: no phone."); return; }
+                var prop = typeof(Il2CppScheduleOne.UI.Phone.Phone).GetProperty("FlashlightOn", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+                var setter = prop != null ? prop.GetSetMethod(true) : null;
+                if (setter == null) { Core.Log.Warning("[Debug] glass: Phone.FlashlightOn has no setter to call."); return; }
+                setter.Invoke(phone, new object[] { mode == "flash" });
+                Core.Log.Msg("[Debug] glass: phone flashlight " + (mode == "flash" ? "on" : "off") + ".");
+                return;
+            }
+            if (mode == "lights")
+            {
+                // Every enabled light within 12 m of the camera: what shines on the glass.
+                foreach (Light l in UnityEngine.Object.FindObjectsOfType<Light>())
+                {
+                    if (l == null || !l.isActiveAndEnabled || Vector3.Distance(l.transform.position, eye) > 12f) continue;
+                    Core.Log.Msg("[Debug] glass: light '" + l.name + "' (" + PathOf(l.transform) + ") " + l.type + " range " + l.range.ToString("0.0") + " intensity " + l.intensity.ToString("0.00")
+                        + " shadows " + l.shadows + " mask " + l.cullingMask + " at " + l.transform.position.ToString("F2") + " dist " + Vector3.Distance(l.transform.position, eye).ToString("0.0"));
+                }
+                return;
+            }
             if (mode.StartsWith("queue"))
             {
                 int q = int.TryParse(mode.Substring(5), out int v) ? v : 3000;
@@ -1712,6 +1735,13 @@ namespace RVRepairVan.Base
                 }
             }
             Core.Log.Msg("[Debug] glass: " + shown + " see-through slice(s), eye " + eye.ToString("F2") + ", camera near " + (cam != null ? cam.nearClipPlane.ToString("F3") : "-") + ".");
+        }
+
+        private static string PathOf(Transform t)
+        {
+            string p = t.name;
+            for (Transform up = t.parent; up != null; up = up.parent) p = up.name + "/" + p;
+            return p;
         }
 
         private static Bounds Transformed(Bounds b, Matrix4x4 m)

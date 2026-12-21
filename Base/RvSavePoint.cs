@@ -49,24 +49,89 @@ namespace RVRepairVan.Base
                 // The source hangs in another property's frame; match its size in the world, not its local scale.
                 float scale = template.transform.lossyScale.x / Mathf.Max(0.0001f, main.lossyScale.x);
                 go.transform.localScale = Vector3.one * scale;
+                _back = BackAxis(template.transform);
                 Place(go.transform);
                 int redrawn = TakeModel(template.transform, go.transform);
                 Core.Log.Msg("[SavePoint] save intercom placed in the RV (copied from '" + Path(template.transform) + "', scale "
-                    + scale.ToString("0.###") + ", " + redrawn + " batched part(s) redrawn).");
+                    + scale.ToString("0.###") + ", back axis " + _back + ", " + redrawn + " batched part(s) redrawn).");
             }
             catch (Exception e) { Core.Log.Error("[SavePoint] placing the save intercom failed: " + e); }
         }
 
-        // Vanilla's intercom: local y is up, its face looks along local -x.
+        // Vanilla's intercoms: local y is up and the back, which sits against the wall, is local +x (the face looks along -x).
+        private static readonly Vector3 DefaultBack = Vector3.right;
+        private static Vector3 _back = DefaultBack;
+
+        /// <summary>
+        /// The template's local axis that points from its face into the wall it hangs on. Every vanilla intercom has it
+        /// at +x, but the copy is turned by that axis, so a template with another orientation would stand 90 degrees off
+        /// the RV wall. The axis is read from the template: the thin side of its slab collider, on the side where the
+        /// wall is. When that cannot be told the default is used and the reason is logged.
+        /// </summary>
+        private static Vector3 BackAxis(Transform template)
+        {
+            Collider col = template.GetComponentInChildren<Collider>(true);
+            BoxCollider box = col != null ? col.TryCast<BoxCollider>() : null;
+            if (box == null) { Core.Log.Warning("[SavePoint] the template '" + Path(template) + "' has no box collider to read its depth from - using local +x as the back."); return DefaultBack; }
+            // Depth is the thinner of the two horizontal sides; local y is up.
+            Vector3 axis = Extent(box, template.TransformDirection(Vector3.right)) <= Extent(box, template.TransformDirection(Vector3.forward)) ? Vector3.right : Vector3.forward;
+            float wallFront = WallDistance(template, template.TransformDirection(axis));
+            float wallBack = WallDistance(template, -template.TransformDirection(axis));
+            const float Reach = 0.1f;
+            Vector3 back;
+            if (wallFront < Reach && wallFront <= wallBack) back = axis;
+            else if (wallBack < Reach) back = -axis;
+            else
+            {
+                Core.Log.Warning("[SavePoint] no wall within " + Reach + " m of either side of the template '" + Path(template) + "' (" + wallFront.ToString("0.000") + ", "
+                    + wallBack.ToString("0.000") + ") - using local +x as the back.");
+                return DefaultBack;
+            }
+            if (back != DefaultBack) Core.Log.Warning("[SavePoint] the template '" + Path(template) + "' has its back at local " + back + ", not +x - the copy is turned to match.");
+            return back;
+        }
+
+        // How far the box reaches along a world direction.
+        private static float Extent(BoxCollider box, Vector3 dir)
+        {
+            Transform bt = box.transform;
+            Vector3 s = Vector3.Scale(box.size, bt.lossyScale);
+            dir = dir.normalized;
+            return 0.5f * (Mathf.Abs(Vector3.Dot(dir, bt.right)) * Mathf.Abs(s.x) + Mathf.Abs(Vector3.Dot(dir, bt.up)) * Mathf.Abs(s.y)
+                + Mathf.Abs(Vector3.Dot(dir, bt.forward)) * Mathf.Abs(s.z));
+        }
+
+        // Distance from the template's pivot to the first surface along 'dir' that is not part of the template; Infinity when none.
+        private static float WallDistance(Transform template, Vector3 dir)
+        {
+            float best = float.PositiveInfinity;
+            foreach (RaycastHit h in Physics.RaycastAll(template.position, dir.normalized, 0.25f, ~0, QueryTriggerInteraction.Ignore))
+                if (!h.collider.transform.IsChildOf(template) && h.distance < best) best = h.distance;
+            return best;
+        }
+
+        // The copy's back goes to the RV wall and its local y stays up.
         private static void Place(Transform t)
         {
             Vector3 up = Vector3.forward;   // rv/Main is z-up
             t.localPosition = _local;
-            t.localRotation = Quaternion.LookRotation(Vector3.Cross(-_facing, up), up);
+            t.localRotation = Quaternion.LookRotation(-_facing, up) * Quaternion.Inverse(Quaternion.LookRotation(_back, Vector3.up));
         }
+
+#if DEBUG
+        private static int _templateIndex = -1;   // rvsave from <n>: the n-th intercom of 'rvsave scan'
+#endif
 
         private static SavePoint FindTemplate()
         {
+#if DEBUG
+            if (_templateIndex >= 0)
+            {
+                int n = 0;
+                foreach (SavePoint sp in UnityEngine.Object.FindObjectsOfType<SavePoint>(true))
+                    if (sp != null && sp.gameObject.name != Name && n++ == _templateIndex) return sp;
+            }
+#endif
             SavePoint fallback = null;
             foreach (SavePoint sp in UnityEngine.Object.FindObjectsOfType<SavePoint>(true))
             {
@@ -190,6 +255,32 @@ namespace RVRepairVan.Base
                 Place(t);
             }
             if (t == null) { Core.Log.Warning("[Debug] rvsave: no intercom in the RV (model " + (model != null) + ")."); return; }
+            if (args.Length >= 1 && args[0].ToLower() == "scan")
+            {
+                // Which way every intercom in the scene faces, in its own local axes.
+                foreach (SavePoint sp0 in UnityEngine.Object.FindObjectsOfType<SavePoint>(true))
+                {
+                    Transform st = sp0.transform;
+                    Collider col = st.GetComponentInChildren<Collider>(true);
+                    string ext = col is BoxCollider bc ? " box size " + bc.size.ToString("F3") + " center " + bc.center.ToString("F3") : " collider " + (col != null ? col.GetType().Name : "none");
+                    Core.Log.Msg("[Debug] rvsave scan: " + Path(st) + " active=" + st.gameObject.activeInHierarchy + " euler=" + st.eulerAngles.ToString("F1")
+                        + " right=" + st.right.ToString("F2") + " back axis " + (st.gameObject.name == Name ? "-" : BackAxis(st).ToString()) + ext);
+                }
+                return;
+            }
+            if (args.Length >= 2 && args[0].ToLower() == "from")
+            {
+                // Rebuild the RV's intercom from the n-th intercom of the scan: every template must give the same wall fit.
+                UnityEngine.Object.DestroyImmediate(t.gameObject);
+                _templateIndex = int.Parse(args[1]);
+                Ensure();
+                _templateIndex = -1;
+                Transform again = RVManager.Model != null ? RVManager.Model.Find("rv/Main/" + Name) : null;
+                if (again == null) { Core.Log.Warning("[Debug] rvsave from: no intercom after the rebuild."); return; }
+                ProbeWall("rv", again, again.parent.TransformDirection(-_facing));
+                Core.Log.Msg("[Debug] rvsave from " + args[1] + ": local=" + again.localPosition + " localEuler=" + again.localEulerAngles.ToString("F1") + " back axis " + _back);
+                return;
+            }
             if (args.Length >= 1 && args[0].ToLower() == "probe")
             {
                 // How far the back of each intercom sits from the wall behind it: vanilla's against its property wall,
