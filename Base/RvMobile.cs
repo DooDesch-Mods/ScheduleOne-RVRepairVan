@@ -222,7 +222,7 @@ namespace RVRepairVan.Base
             var col = go.AddComponent<BoxCollider>();
             col.isTrigger = true;
             col.size = size;
-            var io = go.AddComponent<InteractableObject>();
+            var io = go.AddInteraction();
             io.SetMessage(message);
             io.MaxInteractionRange = 2.5f;
             io.RequiresUniqueClick = true;
