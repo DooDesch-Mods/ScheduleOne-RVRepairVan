@@ -162,7 +162,7 @@ namespace RVRepairVan.Base
             var col = hit.AddComponent<BoxCollider>();
             col.isTrigger = true;
             col.size = new Vector3(0.2f, 0.26f, 0.06f);
-            var io = hit.AddComponent<InteractableObject>();
+            var io = hit.AddInteraction();
             io.SetMessage(L10n.T("Leaves of Grass. Signed 'W.W.'"));
             io.SetInteractableState(InteractableObject.EInteractableState.Label);
             io.MaxInteractionRange = 2.5f;

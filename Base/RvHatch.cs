@@ -231,7 +231,7 @@ namespace RVRepairVan.Base
                 col.isTrigger = true;
                 col.center = Vector3.zero;
                 col.size = new Vector3(_shutInMain.size.x, _shutInMain.size.y, 0.06f);
-                var io = go.AddComponent<InteractableObject>();
+                var io = go.AddInteraction();
                 io.SetMessage(L10n.T("Close hatch"));
                 io.MaxInteractionRange = 3f;
                 io.RequiresUniqueClick = true;
