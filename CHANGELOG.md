@@ -4,6 +4,13 @@ All notable changes to RVRepairVan are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [4.5.6] - 2026-12-23
+
+### Fixed
+
+- Game 0.4.8 beta: the hatch, driving and seat prompts in the RV show again.
+- The save intercom in the RV follows the orientation of the game's own intercom.
+
 ## [4.5.5] - 2026-12-19
 
 ### Changed
