@@ -168,11 +168,11 @@ namespace RVRepairVan.Quests
         {
             try
             {
-                var gs = Il2CppScheduleOne.Quests.Quest.GetQuest("Getting Started");
+                var gs = QuestSteps.FindGameQuest("Getting Started");
                 if (gs != null && (gs.State == Il2CppScheduleOne.Quests.EQuestState.Active ||
                                    gs.State == Il2CppScheduleOne.Quests.EQuestState.Completed))
                     return true;
-                var wh = Il2CppScheduleOne.Quests.Quest.GetQuest("Welcome to Hyland Point");
+                var wh = QuestSteps.FindGameQuest("Welcome to Hyland Point");
                 if (wh != null && wh.State == Il2CppScheduleOne.Quests.EQuestState.Completed)
                     return true;
             }
@@ -759,7 +759,7 @@ namespace RVRepairVan.Quests
         {
             try
             {
-                var q = Il2CppScheduleOne.Quests.Quest.GetQuest(name);
+                var q = QuestSteps.FindGameQuest(name);
                 Core.Log.Msg("[STATE] Quest '" + name + "': " + (q == null ? "NOT FOUND" : ("state=" + q.State)));
             }
             catch (Exception e) { Core.Log.Msg("[STATE] Quest '" + name + "' lookup threw: " + e.Message); }
