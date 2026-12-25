@@ -4,6 +4,12 @@ All notable changes to RVRepairVan are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [4.5.7] - 2026-12-25
+
+### Fixed
+
+- RV quest journal no longer freezes, for example at Mrs. Ming. A stuck save catches up after loading.
+
 ## [4.5.6] - 2026-12-23
 
 ### Fixed
