@@ -53,7 +53,7 @@ namespace RVRepairVan.Quests
                 Core.LogDebug("[Quest] '" + questTitle + "' has " + quest.QuestEntries.Count + " of " + stepCount + " steps yet.");
                 return false;
             }
-            VanillaQuest vanilla = VanillaQuest.GetQuest(questTitle);
+            VanillaQuest vanilla = FindGameQuest(questTitle);
             if (vanilla == null || vanilla.Entries == null || vanilla.Entries.Count < stepCount)
             {
                 Core.Log.Warning("[Quest] '" + questTitle + "' has no matching game quest with " + stepCount + " steps.");
@@ -61,6 +61,23 @@ namespace RVRepairVan.Quests
             }
             steps = new QuestSteps(quest, vanilla, questTitle);
             return true;
+        }
+
+        /// <summary>
+        /// The game's quest with this title, or null. The game's own Quest.GetQuest lowercases the title of every quest
+        /// it passes, so one quest without a title (another mod's) makes every lookup behind it throw.
+        /// </summary>
+        internal static VanillaQuest FindGameQuest(string questTitle)
+        {
+            var quests = VanillaQuest.Quests;
+            if (quests == null) return null;
+            for (int i = 0; i < quests.Count; i++)
+            {
+                VanillaQuest quest = quests[i];
+                if (quest != null && string.Equals(quest.title, questTitle, StringComparison.OrdinalIgnoreCase))
+                    return quest;
+            }
+            return null;
         }
 
         internal QuestState State(int index) => _quest.QuestEntries[index].State;
