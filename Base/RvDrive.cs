@@ -139,13 +139,10 @@ namespace RVRepairVan.Base
                 + " throttle=" + _chassis.currentThrottle.ToString("0.00")
                 + (_chassis.Rb != null ? " com=" + _chassis.Rb.centerOfMass.ToString("F2") + " inertia=" + _chassis.Rb.inertiaTensor.ToString("F0") : ""));
             var drive = new System.Text.StringBuilder();
-            if (_chassis.driveWheels != null)
-                foreach (WheelCollider w in _chassis.driveWheels)
-                    if (w != null)
-                    {
-                        drive.Append(" " + w.name + " r=" + (w.radius * RvWheels.Scale(w, t)).ToString("0.00") + " torque=" + w.motorTorque.ToString("0")
-                            + " brake=" + w.brakeTorque.ToString("0") + " tyre=" + (w.rpm * w.radius * RvWheels.Scale(w, t) * 0.12f * Mathf.PI).ToString("0.0") + "km/h");
-                    }
+            // Every wheel, not the vehicle's driven ones: that list changed its name and type after 0.4.7.
+            foreach (WheelCollider w in _chassis.GetComponentsInChildren<WheelCollider>(false))
+                drive.Append(" " + w.name + " r=" + (w.radius * RvWheels.Scale(w, t)).ToString("0.00") + " torque=" + w.motorTorque.ToString("0")
+                    + " brake=" + w.brakeTorque.ToString("0") + " tyre=" + (w.rpm * w.radius * RvWheels.Scale(w, t) * 0.12f * Mathf.PI).ToString("0.0") + "km/h");
             Core.Log.Msg("[Drive] stat " + tag + " mass=" + (_chassis.Rb != null ? _chassis.Rb.mass.ToString("0") : "-")
                 + " motor0=" + _chassis.motorTorque.Evaluate(0f).ToString("0") + " motor50=" + _chassis.motorTorque.Evaluate(50f).ToString("0")
                 + " gearing=" + _chassis.diffGearing.ToString("0.00") + " top=" + _chassis.TopSpeed.ToString("0") + " drive:" + drive);

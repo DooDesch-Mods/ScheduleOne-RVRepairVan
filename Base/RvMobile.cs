@@ -1244,9 +1244,9 @@ namespace RVRepairVan.Base
             // the two over when it starts simulating. On a client the chassis is kinematic when the RV attaches, so the
             // static ones are on then; collected, driving would switch them on under the live suspension.
             var wheelStatics = new HashSet<IntPtr>();
-            if (chassis.wheels != null)
-                foreach (Wheel w in chassis.wheels)
-                    if (w != null && w.staticCollider != null) wheelStatics.Add(w.staticCollider.Pointer);
+            // The components, not the vehicle's list: 0.4.7 calls that list wheels, later versions Wheels.
+            foreach (Wheel w in chassis.GetComponentsInChildren<Wheel>(true))
+                if (w.staticCollider != null) wheelStatics.Add(w.staticCollider.Pointer);
             int skipped = 0, statics = 0;
             foreach (Collider c in chassis.GetComponentsInChildren<Collider>(true))
             {
