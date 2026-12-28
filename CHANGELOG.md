@@ -4,6 +4,18 @@ All notable changes to RVRepairVan are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 project adheres to Semantic Versioning.
 
+## [4.5.8] - 2026-12-28
+
+### Fixed
+
+- Game 0.4.9: you can drive the RV again. Your save needs no repair.
+- RV quests no longer block the game's own quests.
+- Game 0.4.9: Marco's text about your finished RV reaches your phone again.
+
+### Changed
+
+- Needs Chassis 1.16.1, Marco's Bodyshop 1.5.0 and Sideload 1.38.5 or newer.
+
 ## [4.5.7] - 2026-12-25
 
 ### Fixed
