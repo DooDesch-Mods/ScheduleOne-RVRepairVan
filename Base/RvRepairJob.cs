@@ -121,6 +121,16 @@ namespace RVRepairVan.Base
                 Core.Log.Warning("[Marco] NPC not found - saying the text in the world instead.");
             }
             catch (Exception e) { Core.Swallowed("RvRepairJob.TextFromMarco.text", e); }
+            try
+            {
+                if (MarcoPhone.Send("marco_baron", text))
+                {
+                    Core.Log.Msg("[Marco] texted the player: " + text);
+                    return;
+                }
+                Core.Log.Warning("[Marco] no phone conversation - saying the text in the world instead.");
+            }
+            catch (Exception e) { Core.Swallowed("RvRepairJob.TextFromMarco.game", e); }
             try { Quests.Questline.SayMarco(text); } catch (Exception e) { Core.Swallowed("RvRepairJob.TextFromMarco", e); }
         }
 
