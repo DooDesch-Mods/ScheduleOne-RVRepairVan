@@ -18,7 +18,7 @@
 ![Status](https://img.shields.io/badge/status-working-brightgreen)
 [![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de) [![Polyfill](https://polyfill.doomods.com/badge/rvrepairvan.svg)](https://polyfill.doomods.com/mod/rvrepairvan)
 
-[![MLVScan RVRepairVan.dll](https://mlvscan.com/attestations/att_kqFE6nk1br0w11fEqmNouOjU/badge.svg)](https://mlvscan.com/attestations/att_kqFE6nk1br0w11fEqmNouOjU)
+[![MLVScan RVRepairVan.dll](https://mlvscan.com/attestations/att_GojjE-4b0lNBcnIqRpbX3Rez/badge.svg)](https://mlvscan.com/attestations/att_GojjE-4b0lNBcnIqRpbX3Rez)
 
 ![The RV driving through town at dusk](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-RVRepairVan/main/docs/img/header.jpg)
 
