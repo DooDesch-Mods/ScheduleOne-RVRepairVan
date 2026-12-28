@@ -81,6 +81,7 @@ namespace RVRepairVan
 
         public override void OnLateUpdate()
         {
+            Quests.QuestTitleSources.Tick();
             try { Base.RvCargo.LateStep(); }
             catch (Exception e) { Swallowed("cargo frame", e); }
             try { Base.RvRide.LateStep(); }
