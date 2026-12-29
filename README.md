@@ -2,6 +2,8 @@
 
 > 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/rvrepairvan](https://support.doodesch.de/rvrepairvan).
 
+> 🕕 **Updates on Thunderstore:** To avoid flooding Thunderstore with small releases, I upload there at most once a day, so it can be a bit behind. If you want the newest version right away, get it from [Nexus Mods](https://www.nexusmods.com/schedule1/mods/280) or [GitHub](https://github.com/DooDesch-Mods/ScheduleOne-RVRepairVan/releases/latest).
+
 📖 **API documentation:** [docs.doodesch.de/mods/rvrepairvan/api/](https://docs.doodesch.de/mods/rvrepairvan/api/)
 
 **Download:** [Nexus Mods](https://www.nexusmods.com/schedule1/mods/280) · [Thunderstore](https://thunderstore.io/c/schedule-i/p/DooDesch/RVRepairVan/) · [GitHub Releases](https://github.com/DooDesch-Mods/ScheduleOne-RVRepairVan/releases)
